@@ -54,6 +54,33 @@ jobs:
         shell: cmd
         run: build-windows-exe.bat
 
+      - name: Capture installer output paths
+        if: always()
+        shell: powershell
+        run: |
+          $lines = @("Workspace: $env:GITHUB_WORKSPACE")
+          $lines += "--- dist contents ---"
+          if (Test-Path dist) {
+            $items = Get-ChildItem -Path dist -Recurse -Force
+            if ($items) { $lines += @($items | ForEach-Object { "$($_.FullName) [$($_.Length)]" }) }
+            else { $lines += "dist is empty" }
+          } else { $lines += "dist folder is missing" }
+          $lines += "--- matching files in workspace ---"
+          $matches = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -File -Include "*Klinik*.exe","*Klinik*.msi" -ErrorAction SilentlyContinue
+          if ($matches) { $lines += @($matches | ForEach-Object { "$($_.FullName) [$($_.Length)]" }) }
+          else { $lines += "No matching installer files found" }
+          $lines | Set-Content -Path "$env:GITHUB_WORKSPACE\installer-debug.txt"
+          $lines | ForEach-Object { Write-Host $_ }
+
+      - name: Upload installer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIMKlinikGigi-Installer-Diagnostics
+          path: installer-debug.txt
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
