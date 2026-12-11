@@ -54,6 +54,12 @@ if not defined EXE_PATH (
     exit /b 1
 )
 
+copy /Y "%EXE_PATH%" "SIMKlinikGigi-Windows.exe" >nul
+if errorlevel 1 (
+    echo ERROR: Gagal menyalin installer ke folder utama proyek.
+    exit /b 1
+)
+
 echo.
 echo SUCCESS: Installer dibuat di %EXE_PATH%
 echo Aplikasi memerlukan MySQL/XAMPP aktif dan database db_klinik_gigi sudah diimport.

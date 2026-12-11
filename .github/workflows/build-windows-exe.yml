@@ -54,14 +54,10 @@ jobs:
         shell: cmd
         run: build-windows-exe.bat
 
-      - name: Inspect installer output
-        shell: powershell
-        run: Get-ChildItem -Path dist -Recurse -Force | Select-Object FullName, Length
-
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: SIMKlinikGigi-Windows-Installer
-          path: dist/installer/
+          path: SIMKlinikGigi-Windows.exe
           if-no-files-found: error
           retention-days: 30
