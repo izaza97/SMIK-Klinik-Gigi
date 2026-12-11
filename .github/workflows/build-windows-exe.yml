@@ -64,6 +64,7 @@ jobs:
           if (-not (Test-Path (Join-Path $inputDir "SIMKlinikGigi-1.0-SNAPSHOT.jar"))) { throw "Application JAR was not copied." }
           Write-Output "::warning title=Build diagnostic::Application JAR and dependency directory are ready."
 
+          $PSNativeCommandUseErrorActionPreference = $false
           $jpackageOutput = & jpackage --verbose --type exe --name SIMKlinikGigi --app-version 1.0 --vendor "Klinik Gigi" --input $inputDir --main-jar "SIMKlinikGigi-1.0-SNAPSHOT.jar" --main-class com.klinikgigi.Main --class-path "lib/*" --dest $installerDir --java-options "--add-opens=java.base/java.lang=ALL-UNNAMED" --java-options "--add-opens=java.base/java.util=ALL-UNNAMED" --win-menu --win-shortcut --win-dir-chooser 2>&1
           $jpackageExit = $LASTEXITCODE
           $jpackageOutput | ForEach-Object { Write-Host $_ }
