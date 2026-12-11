@@ -71,6 +71,8 @@ jobs:
           else { $lines += "No matching installer files found" }
           $lines | Set-Content -Path "$env:GITHUB_WORKSPACE\installer-debug.txt"
           $lines | ForEach-Object { Write-Host $_ }
+          $summary = $lines -join "; "
+          Write-Output "::warning title=Installer output paths::$summary"
 
       - name: Upload installer diagnostics
         if: always()
