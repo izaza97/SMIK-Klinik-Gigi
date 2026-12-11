@@ -1,0 +1,60 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "pom.xml"
+      - "src/**"
+      - "build-windows-exe.bat"
+      - ".github/workflows/build-windows-exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install Maven and WiX Toolset
+        shell: powershell
+        run: |
+          choco install maven --yes --no-progress
+          choco install wixtoolset --yes --no-progress
+          "C:\ProgramData\chocolatey\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $wixRoot = Get-ChildItem "${env:ProgramFiles(x86)}\WiX Toolset*" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $wixRoot) { throw "WiX Toolset v3 installation directory was not found." }
+          "$($wixRoot.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Verify Windows packaging tools
+        shell: powershell
+        run: |
+          java -version
+          javac -version
+          jpackage --version
+          mvn -version
+          where.exe candle
+          where.exe light
+
+      - name: Build Windows installer
+        shell: cmd
+        run: build-windows-exe.bat
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIMKlinikGigi-Windows-Installer
+          path: dist/installer/SIMKlinikGigi-1.0.exe
+          if-no-files-found: error
+          retention-days: 30
