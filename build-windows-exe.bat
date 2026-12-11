@@ -40,13 +40,21 @@ if errorlevel 1 (
 if not exist "dist\installer" mkdir "dist\installer"
 
 echo Creating Windows EXE installer...
-jpackage --type exe --name SIMKlinikGigi --app-version 1.0 --vendor "Klinik Gigi" --input "target\app-input" --main-jar "SIMKlinikGigi-1.0-SNAPSHOT.jar" --main-class com.klinikgigi.Main --class-path "lib/*" --dest "dist\installer" --java-options "--add-opens=java.base/java.lang=ALL-UNNAMED" --java-options "--add-opens=java.base/java.util=ALL-UNNAMED" --win-menu --win-shortcut --win-dir-chooser
+jpackage --verbose --type exe --name SIMKlinikGigi --app-version 1.0 --vendor "Klinik Gigi" --input "target\app-input" --main-jar "SIMKlinikGigi-1.0-SNAPSHOT.jar" --main-class com.klinikgigi.Main --class-path "lib/*" --dest "dist\installer" --java-options "--add-opens=java.base/java.lang=ALL-UNNAMED" --java-options "--add-opens=java.base/java.util=ALL-UNNAMED" --win-menu --win-shortcut --win-dir-chooser
 if errorlevel 1 (
     echo ERROR: jpackage gagal membuat installer. Pastikan WiX Toolset tersedia di PATH.
     exit /b 1
 )
 
+set "EXE_PATH="
+for /f "delims=" %%F in ('dir /b /s "dist\installer\*.exe" 2^>nul') do if not defined EXE_PATH set "EXE_PATH=%%F"
+if not defined EXE_PATH (
+    echo ERROR: jpackage selesai tetapi file EXE tidak ditemukan di dist\installer.
+    dir /s /b "dist\installer"
+    exit /b 1
+)
+
 echo.
-echo SUCCESS: Installer dibuat di dist\installer\SIMKlinikGigi-1.0.exe
+echo SUCCESS: Installer dibuat di %EXE_PATH%
 echo Aplikasi memerlukan MySQL/XAMPP aktif dan database db_klinik_gigi sudah diimport.
 exit /b 0
