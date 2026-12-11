@@ -85,7 +85,7 @@ public class FormUtama extends JFrame {
         bAntre = menuBtn("Antrean");
         bRM = menuBtn("Rekam Medis");
         bRiwayat = menuBtn("Lihat Rekam Medis");
-        bTind = menuBtn("Tindakan, Produk & Resep");
+        bTind = menuBtn("Tindakan & Produk");
         bBayar = menuBtn("Pembayaran");
         bJanji = menuBtn("Janji Temu");
         bLap = menuBtn("Laporan");
@@ -120,7 +120,7 @@ public class FormUtama extends JFrame {
         JLabel w1 = new JLabel("Halo, " + Session.nama);
         w1.setFont(new Font("Segoe UI", Font.BOLD, 18));
         JLabel w2 = new JLabel(
-            "Hari ini " + LocalDate.now() + " | Tindakan+Produk+Resep satu tempat, invoice 2 tabel."
+            "Hari ini " + LocalDate.now() + " | Tindakan dan produk dalam satu tempat, invoice 2 tabel."
         );
         w2.setForeground(new Color(107, 114, 128));
         wel.add(w1, BorderLayout.NORTH);

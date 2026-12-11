@@ -47,8 +47,6 @@ public class FormTindakanResep extends JFrame {
     Map<String, String> mL_Prod = new HashMap<>(), ketProd = new HashMap<>();
     Map<String, Integer> hProd = new HashMap<>();
     List<String[]> listProd = new ArrayList<>();
-    JTextArea txtResep = new JTextArea(14, 30);
-    JLabel lblCountResep = new JLabel("0 karakter");
     JComboBox<String> cDiskon = new JComboBox<>(
         new String[] { "0%", "5%", "10%", "15%", "20%", "25%", "30%", "35%", "40%", "45%", "50%" }
     );
@@ -59,7 +57,7 @@ public class FormTindakanResep extends JFrame {
     JLabel lblInfoRM = new JLabel("-");
 
     public FormTindakanResep() {
-        setTitle("Tindakan, Produk & Resep");
+        setTitle("Tindakan & Produk");
         setSize(1220, 800);
         setLocationRelativeTo(null);
         Layar.fullscreen(this);
@@ -68,8 +66,8 @@ public class FormTindakanResep extends JFrame {
         setLayout(new BorderLayout());
         add(
             Tema.header(
-                "Tindakan, Produk & Resep",
-                "Tahap 4 | Satu tempat 3 tab | Diskon dokter 0%-50%"
+                "Tindakan & Produk",
+                "Tahap 4 | Pilih tindakan dan produk | Diskon dokter 0%-50%"
             ),
             BorderLayout.NORTH
         );
@@ -88,9 +86,7 @@ public class FormTindakanResep extends JFrame {
         Tema.secondary(bRef);
         bRef.setPreferredSize(new Dimension(110, 32));
         top.add(bRef);
-        JLabel hint = new JLabel(
-            "Tab 1 Tindakan, Tab 2 Produk, Tab 3 Resep, pilih diskon, SIMPAN SEMUA."
-        );
+        JLabel hint = new JLabel("Pilih tindakan dan produk, atur diskon, lalu SIMPAN SEMUA.");
         hint.setForeground(Tema.ABU);
         hint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
         top.add(hint);
@@ -207,32 +203,9 @@ public class FormTindakanResep extends JFrame {
         pProd.add(fProdTop, BorderLayout.NORTH);
         Tema.styleTable(tbP);
         pProd.add(new JScrollPane(tbP), BorderLayout.CENTER);
-        JPanel pRes = new JPanel(new BorderLayout(8, 8));
-        pRes.setBackground(Color.WHITE);
-        pRes.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        txtResep.setLineWrap(true);
-        txtResep.setWrapStyleWord(true);
-        txtResep.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        pRes.add(new JScrollPane(txtResep), BorderLayout.CENTER);
-        JPanel prBot = new JPanel(new BorderLayout(8, 4));
-        prBot.setOpaque(false);
-        JPanel prBtn = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        prBtn.setOpaque(false);
-        JButton bTpl = new JButton("Isi Contoh");
-        Tema.secondary(bTpl);
-        JButton bClear = new JButton("Bersihkan");
-        Tema.secondary(bClear);
-        prBtn.add(bTpl);
-        prBtn.add(bClear);
-        prBot.add(prBtn, BorderLayout.WEST);
-        lblCountResep.setForeground(Tema.ABU);
-        lblCountResep.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        prBot.add(lblCountResep, BorderLayout.EAST);
-        pRes.add(prBot, BorderLayout.SOUTH);
         tabPane.setFont(new Font("Segoe UI", Font.BOLD, 12));
         tabPane.add("1. Tindakan Medis", pTind);
         tabPane.add("2. Produk", pProd);
-        tabPane.add("3. Resep", pRes);
         main.add(tabPane, BorderLayout.CENTER);
         JPanel southWrap = new JPanel(new BorderLayout(8, 8));
         southWrap.setOpaque(false);
@@ -269,13 +242,9 @@ public class FormTindakanResep extends JFrame {
         bot.add(tot, BorderLayout.WEST);
         JPanel bb = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         bb.setOpaque(false);
-        JButton bCetak = new JButton("Cetak Resep");
-        Tema.secondary(bCetak);
-        bCetak.setPreferredSize(new Dimension(140, 38));
         JButton bSave = new JButton("SIMPAN SEMUA");
         Tema.success(bSave);
         bSave.setPreferredSize(new Dimension(220, 42));
-        bb.add(bCetak);
         bb.add(bSave);
         bot.add(bb, BorderLayout.EAST);
         southWrap.add(bot, BorderLayout.CENTER);
@@ -298,34 +267,10 @@ public class FormTindakanResep extends JFrame {
             }
         });
         bSave.addActionListener(e -> simpanSemua());
-        bCetak.addActionListener(e -> cetakResep());
         bRef.addActionListener(e -> {
             loadKunj();
             loadExisting();
         });
-        bTpl.addActionListener(e ->
-            txtResep.setText(
-                "R/ Amoxicillin 500mg No. X\nS 3 dd 1 sesudah makan\n\nR/ Ibuprofen 400mg No. X\nS 3 dd 1 bila perlu nyeri\n\nCatatan: kontrol 7 hari lagi."
-            )
-        );
-        bClear.addActionListener(e -> txtResep.setText(""));
-        txtResep
-            .getDocument()
-            .addDocumentListener(
-                new javax.swing.event.DocumentListener() {
-                    public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                        updateResepCount();
-                    }
-
-                    public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                        updateResepCount();
-                    }
-
-                    public void changedUpdate(javax.swing.event.DocumentEvent e) {
-                        updateResepCount();
-                    }
-                }
-            );
         bCariT.addActionListener(e -> filterTind());
         tCariTind.addActionListener(e -> filterTind());
         cKatTind.addActionListener(e -> filterTind());
@@ -356,7 +301,6 @@ public class FormTindakanResep extends JFrame {
         loadKunj();
         loadAllTind();
         loadAllProd();
-        updateResepCount();
         hitung();
     }
 
@@ -434,10 +378,6 @@ public class FormTindakanResep extends JFrame {
             }
         }
         cDiskon.setSelectedIndex(0);
-    }
-
-    void updateResepCount() {
-        lblCountResep.setText(txtResep.getText().length() + " karakter");
     }
 
     int getId() {
@@ -685,7 +625,6 @@ public class FormTindakanResep extends JFrame {
         if (id == -1) {
             mT.setRowCount(0);
             mP.setRowCount(0);
-            txtResep.setText("");
             setDiskonPersen(0);
             tDiskonKet.setText("");
             lblInfoRM.setText("-");
@@ -754,15 +693,6 @@ public class FormTindakanResep extends JFrame {
                     }
                 );
             }
-            txtResep.setText("");
-            try {
-                PreparedStatement pr = k.prepareStatement(
-                    "SELECT isi_resep FROM resep WHERE id_kunjungan=?"
-                );
-                pr.setInt(1, id);
-                ResultSet qr = pr.executeQuery();
-                if (qr.next() && qr.getString(1) != null) txtResep.setText(qr.getString(1));
-            } catch (Exception ex) {}
             try {
                 PreparedStatement pd = k.prepareStatement(
                     "SELECT diskon_persen,diskon_ket FROM kunjungan WHERE id_kunjungan=?"
@@ -821,7 +751,6 @@ public class FormTindakanResep extends JFrame {
                 lblInfoRM.setText("-");
             }
             hitung();
-            updateResepCount();
         } catch (Exception e) {}
     }
 
@@ -911,21 +840,6 @@ public class FormTindakanResep extends JFrame {
                 }
             }
             try {
-                k.createStatement().executeUpdate("DELETE FROM resep WHERE id_kunjungan=" + id);
-                String isi = txtResep.getText().trim();
-                if (!isi.isEmpty()) {
-                    PreparedStatement pr = k.prepareStatement(
-                        "INSERT INTO resep(id_kunjungan,isi_resep) VALUES(?,?)"
-                    );
-                    pr.setInt(1, id);
-                    pr.setString(2, isi);
-                    pr.executeUpdate();
-                }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Gagal resep: " + ex.getMessage());
-                return;
-            }
-            try {
                 PreparedStatement up = k.prepareStatement(
                     "UPDATE kunjungan SET diskon_persen=?, diskon_ket=?, status='Menunggu bayar' WHERE id_kunjungan=?"
                 );
@@ -949,45 +863,4 @@ public class FormTindakanResep extends JFrame {
         }
     }
 
-    void cetakResep() {
-        int id = getId();
-        if (id == -1) return;
-        String isi = txtResep.getText().trim();
-        if (isi.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Resep kosong!");
-            return;
-        }
-        try (Connection k = Koneksi.getConnection()) {
-            if (k == null) return;
-            PreparedStatement cek = k.prepareStatement(
-                "SELECT isi_resep FROM resep WHERE id_kunjungan=?"
-            );
-            cek.setInt(1, id);
-            ResultSet r = cek.executeQuery();
-            if (!r.next()) {
-                PreparedStatement ins = k.prepareStatement(
-                    "INSERT INTO resep(id_kunjungan,isi_resep) VALUES(?,?)"
-                );
-                ins.setInt(1, id);
-                ins.setString(2, isi);
-                ins.executeUpdate();
-            } else {
-                String db = r.getString(1) == null ? "" : r.getString(1);
-                if (!db.equals(isi)) {
-                    PreparedStatement up = k.prepareStatement(
-                        "UPDATE resep SET isi_resep=? WHERE id_kunjungan=?"
-                    );
-                    up.setString(1, isi);
-                    up.setInt(2, id);
-                    up.executeUpdate();
-                }
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, e.getMessage());
-            return;
-        }
-        Map par = new HashMap();
-        par.put("id_kunjungan", id);
-        CetakLaporan.cetak("Resep.jasper", par);
-    }
 }
