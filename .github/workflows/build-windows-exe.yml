@@ -64,12 +64,25 @@ jobs:
           if (-not (Test-Path (Join-Path $inputDir "SIMKlinikGigi-1.0-SNAPSHOT.jar"))) { throw "Application JAR was not copied." }
           Write-Output "::warning title=Build diagnostic::Application JAR and dependency directory are ready."
 
-          $PSNativeCommandUseErrorActionPreference = $false
-          $jpackageOutput = & jpackage --verbose --type exe --name SIMKlinikGigi --app-version 1.0 --vendor "Klinik Gigi" --input $inputDir --main-jar "SIMKlinikGigi-1.0-SNAPSHOT.jar" --main-class com.klinikgigi.Main --class-path "lib/*" --dest $installerDir --java-options "--add-opens=java.base/java.lang=ALL-UNNAMED" --java-options "--add-opens=java.base/java.util=ALL-UNNAMED" --win-menu --win-shortcut --win-dir-chooser 2>&1
-          $jpackageExit = $LASTEXITCODE
+          $jpackageExe = (Get-Command jpackage).Source
+          $stdoutFile = Join-Path $env:GITHUB_WORKSPACE "jpackage-stdout.txt"
+          $stderrFile = Join-Path $env:GITHUB_WORKSPACE "jpackage-stderr.txt"
+          $arguments = @(
+            "--verbose", "--type", "exe", "--name", "SIMKlinikGigi", "--app-version", "1.0",
+            "--vendor", '"Klinik Gigi"', "--input", $inputDir,
+            "--main-jar", "SIMKlinikGigi-1.0-SNAPSHOT.jar", "--main-class", "com.klinikgigi.Main",
+            "--class-path", "lib/*", "--dest", $installerDir,
+            "--java-options", "--add-opens=java.base/java.lang=ALL-UNNAMED",
+            "--java-options", "--add-opens=java.base/java.util=ALL-UNNAMED",
+            "--win-menu", "--win-shortcut", "--win-dir-chooser"
+          )
+          $jpackageProcess = Start-Process -FilePath $jpackageExe -ArgumentList $arguments -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $jpackageExit = $jpackageProcess.ExitCode
+          $jpackageOutput = @()
+          if (Test-Path $stdoutFile) { $jpackageOutput += Get-Content $stdoutFile }
+          if (Test-Path $stderrFile) { $jpackageOutput += Get-Content $stderrFile }
           $jpackageOutput | ForEach-Object { Write-Host $_ }
           Write-Output "::warning title=jpackage result::Exit code $jpackageExit; output count $($jpackageOutput.Count); destination $installerDir"
-          $jpackageOutput | Select-Object -Last 8 | ForEach-Object { Write-Output "::warning title=jpackage output::$($_ -replace '::', '')" }
           if ($jpackageExit -ne 0) {
             $jpackageOutput | Select-Object -Last 12 | ForEach-Object { Write-Output "::error title=jpackage output::$($_ -replace '::', '')" }
             throw "jpackage failed with exit code $jpackageExit."
