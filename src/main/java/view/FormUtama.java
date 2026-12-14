@@ -237,8 +237,11 @@ public class FormUtama extends JFrame {
                 bPasien,
                 bDaftar,
                 bAntre,
-                bJanji,
+                bRM,
+                bRiwayat,
+                bTind,
                 bBayar,
+                bJanji,
                 bLap,
                 bMaster
             }) b.setEnabled(true);
