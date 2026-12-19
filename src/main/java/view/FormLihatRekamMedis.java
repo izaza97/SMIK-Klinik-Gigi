@@ -35,7 +35,6 @@ public class FormLihatRekamMedis extends JFrame {
     JLabel lblPasienInfo = new JLabel("-");
     JLabel lblCountPasien = new JLabel("0 pasien");
     JLabel lblCountRiw = new JLabel("0 riwayat");
-    PanelOdontogram odo = new PanelOdontogram();
     java.util.List<Integer> listIdRekam = new java.util.ArrayList<Integer>();
     String selectedNoRM = null;
 
@@ -50,7 +49,7 @@ public class FormLihatRekamMedis extends JFrame {
         add(
             Tema.header(
                 "Lihat Rekam Medis Pasien",
-                "Read-only | Riwayat lengkap SOAP + Tensi + Odontogram | Khusus Dokter"
+                "Read-only | Riwayat rekam medis lengkap | Khusus Dokter"
             ),
             BorderLayout.NORTH
         );
@@ -80,7 +79,7 @@ public class FormLihatRekamMedis extends JFrame {
         spPas.setPreferredSize(new Dimension(800, 150));
         top.add(spPas, BorderLayout.CENTER);
         JLabel hintTop = new JLabel(
-            "Pilih pasien di atas untuk tampilkan riwayat di bawah. Klik riwayat untuk detail + odontogram."
+            "Pilih pasien di atas untuk menampilkan riwayat. Klik baris riwayat untuk melihat detail."
         );
         hintTop.setForeground(Tema.ABU);
         hintTop.setFont(new Font("Segoe UI", Font.ITALIC, 11));
@@ -130,13 +129,8 @@ public class FormLihatRekamMedis extends JFrame {
         Tema.secondary(bClear);
         btnDetail.add(bCetak);
         btnDetail.add(bClear);
-        JLabel hintDetail = new JLabel("Odontogram di bawah read-only.");
-        hintDetail.setForeground(Tema.ABU);
-        hintDetail.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        btnDetail.add(hintDetail);
         detailCard.add(btnDetail, BorderLayout.SOUTH);
-        right.add(detailCard, BorderLayout.NORTH);
-        right.add(odo, BorderLayout.CENTER);
+        right.add(detailCard, BorderLayout.CENTER);
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
         split.setDividerLocation(480);
         split.setOneTouchExpandable(true);
@@ -162,11 +156,7 @@ public class FormLihatRekamMedis extends JFrame {
                 if (!e.getValueIsAdjusting()) tampilDetail();
             });
         bCetak.addActionListener(e -> cetakDetail());
-        bClear.addActionListener(e -> {
-            txtDetail.setText("");
-            odo.reset();
-        });
-        makeOdoReadOnly();
+        bClear.addActionListener(e -> txtDetail.setText(""));
         loadPasien("");
     }
 
@@ -222,7 +212,6 @@ public class FormLihatRekamMedis extends JFrame {
             mRiw.setRowCount(0);
             listIdRekam.clear();
             txtDetail.setText("");
-            odo.reset();
             int tot = 0;
             try {
                 PreparedStatement p = k.prepareStatement(
@@ -352,53 +341,11 @@ public class FormLihatRekamMedis extends JFrame {
                     .append("Resep : ")
                     .append(isiResep.isEmpty() ? "- (tidak ada)" : ("\n" + isiResep))
                     .append("\n\n");
-                sb.append("--------------------------------\n");
-                sb.append("Odontogram:\n");
-                PreparedStatement po = k.prepareStatement(
-                    "SELECT no_gigi,kondisi FROM odontogram WHERE id_rekam=? ORDER BY no_gigi"
-                );
-                po.setInt(1, idR);
-                ResultSet ro = po.executeQuery();
-                Map<String, String> map = new HashMap<String, String>();
-                int c = 0;
-                while (ro.next()) {
-                    String ng = ro.getString(1);
-                    String kd = ro.getString(2);
-                    sb.append(" ").append(ng).append(" : ").append(kd).append("\n");
-                    map.put(ng, kd);
-                    c++;
-                }
-                if (c == 0) sb.append(" (semua normal)\n");
                 txtDetail.setText(sb.toString());
                 txtDetail.setCaretPosition(0);
-                odo.setData(map);
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
-        }
-    }
-
-    void makeOdoReadOnly() {
-        try {
-            odo.cKondisi.setEnabled(false);
-        } catch (Exception e) {}
-        disableToothClicks(odo);
-    }
-
-    void disableToothClicks(Container parent) {
-        for (Component c : parent.getComponents()) {
-            String cn = c.getClass().getName();
-            if (cn.contains("ToothCanvas")) {
-                for (java.awt.event.MouseListener ml : c.getMouseListeners()) c.removeMouseListener(
-                    ml
-                );
-                c.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            }
-            if (c instanceof JButton) {
-                String tx = ((JButton) c).getText();
-                if ("Reset".equals(tx)) c.setEnabled(false);
-            }
-            if (c instanceof Container) disableToothClicks((Container) c);
         }
     }
 
