@@ -33,19 +33,31 @@ public class PanelOdontogram extends JPanel {
     public PanelOdontogram() {
         setLayout(new BorderLayout(6, 6));
         setBackground(Color.WHITE);
+        setPreferredSize(new Dimension(680, 350));
+        setMinimumSize(new Dimension(600, 310));
         setBorder(
             BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(new Color(13, 122, 95), 1),
                 "Odontogram FDI - klik gigi, kanan hapus"
             )
         );
-        JLabel inf = new JLabel(
-            "<html><center>Dewasa 32: atas 18-11 | 21-28, bawah 48-41 | 31-38 &nbsp; Susu 20: 55-51 | 61-65 dan 85-81 | 71-75<br/>Klik gigi untuk set kondisi, klik kanan untuk Normal. Hanya tidak normal disimpan.</center></html>",
-            SwingConstants.CENTER
+        JTextArea inf = new JTextArea(
+            "Dewasa 32 gigi  |  Susu 20 gigi\nKlik gigi untuk memilih kondisi; klik kanan untuk mengatur Normal. Hanya kondisi tidak normal yang disimpan."
         );
+        inf.setEditable(false);
+        inf.setFocusable(false);
+        inf.setLineWrap(true);
+        inf.setWrapStyleWord(true);
+        inf.setOpaque(false);
         inf.setForeground(new Color(107, 114, 128));
         inf.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        add(inf, BorderLayout.NORTH);
+        inf.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+        JPanel infoWrap = new JPanel(new BorderLayout());
+        infoWrap.setOpaque(false);
+        infoWrap.setPreferredSize(new Dimension(0, 42));
+        infoWrap.setMinimumSize(new Dimension(0, 42));
+        infoWrap.add(inf, BorderLayout.CENTER);
+        add(infoWrap, BorderLayout.NORTH);
         JPanel rows = new JPanel();
         rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
         rows.setBackground(Color.WHITE);
