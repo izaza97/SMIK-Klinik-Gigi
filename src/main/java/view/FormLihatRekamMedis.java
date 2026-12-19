@@ -35,6 +35,7 @@ public class FormLihatRekamMedis extends JFrame {
     JLabel lblPasienInfo = new JLabel("-");
     JLabel lblCountPasien = new JLabel("0 pasien");
     JLabel lblCountRiw = new JLabel("0 riwayat");
+    PanelOdontogram odo = new PanelOdontogram();
     java.util.List<Integer> listIdRekam = new java.util.ArrayList<Integer>();
     String selectedNoRM = null;
 
@@ -49,7 +50,7 @@ public class FormLihatRekamMedis extends JFrame {
         add(
             Tema.header(
                 "Lihat Rekam Medis Pasien",
-                "Read-only | Riwayat rekam medis lengkap | Khusus Dokter"
+                "Read-only | Riwayat SOAP + Tensi + Odontogram | Khusus Dokter"
             ),
             BorderLayout.NORTH
         );
@@ -79,7 +80,7 @@ public class FormLihatRekamMedis extends JFrame {
         spPas.setPreferredSize(new Dimension(800, 150));
         top.add(spPas, BorderLayout.CENTER);
         JLabel hintTop = new JLabel(
-            "Pilih pasien di atas untuk menampilkan riwayat. Klik baris riwayat untuk melihat detail."
+            "Pilih pasien di atas untuk menampilkan riwayat. Klik baris riwayat untuk melihat detail dan odontogram."
         );
         hintTop.setForeground(Tema.ABU);
         hintTop.setFont(new Font("Segoe UI", Font.ITALIC, 11));
@@ -130,13 +131,20 @@ public class FormLihatRekamMedis extends JFrame {
         btnDetail.add(bCetak);
         btnDetail.add(bClear);
         detailCard.add(btnDetail, BorderLayout.SOUTH);
-        right.add(detailCard, BorderLayout.CENTER);
+        JScrollPane odoScroll = new JScrollPane(odo);
+        odoScroll.setPreferredSize(new Dimension(600, 380));
+        odoScroll.setMinimumSize(new Dimension(380, 0));
+        JSplitPane splitDetail = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, detailCard, odoScroll);
+        splitDetail.setDividerLocation(480);
+        splitDetail.setResizeWeight(0.48);
+        splitDetail.setOneTouchExpandable(true);
+        right.add(splitDetail, BorderLayout.CENTER);
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
-        split.setDividerLocation(480);
+        split.setDividerLocation(430);
         split.setOneTouchExpandable(true);
         split.setResizeWeight(0.35);
         left.setMinimumSize(new Dimension(380, 0));
-        right.setMinimumSize(new Dimension(600, 0));
+        right.setMinimumSize(new Dimension(820, 0));
         main.add(split, BorderLayout.CENTER);
         add(main, BorderLayout.CENTER);
         bCari.addActionListener(e -> loadPasien(tCari.getText().trim()));
@@ -156,7 +164,11 @@ public class FormLihatRekamMedis extends JFrame {
                 if (!e.getValueIsAdjusting()) tampilDetail();
             });
         bCetak.addActionListener(e -> cetakDetail());
-        bClear.addActionListener(e -> txtDetail.setText(""));
+        bClear.addActionListener(e -> {
+            txtDetail.setText("");
+            odo.reset();
+        });
+        odo.setReadOnlyView(true);
         loadPasien("");
     }
 
@@ -212,6 +224,7 @@ public class FormLihatRekamMedis extends JFrame {
             mRiw.setRowCount(0);
             listIdRekam.clear();
             txtDetail.setText("");
+            odo.reset();
             int tot = 0;
             try {
                 PreparedStatement p = k.prepareStatement(
@@ -275,7 +288,10 @@ public class FormLihatRekamMedis extends JFrame {
 
     void tampilDetail() {
         int row = tbRiw.getSelectedRow();
-        if (row < 0 || row >= listIdRekam.size()) return;
+        if (row < 0 || row >= listIdRekam.size()) {
+            odo.reset();
+            return;
+        }
         int idR = listIdRekam.get(row).intValue();
         try (Connection k = Koneksi.getConnection()) {
             if (k == null) return;
@@ -343,6 +359,14 @@ public class FormLihatRekamMedis extends JFrame {
                     .append("\n\n");
                 txtDetail.setText(sb.toString());
                 txtDetail.setCaretPosition(0);
+                PreparedStatement po = k.prepareStatement(
+                    "SELECT no_gigi,kondisi FROM odontogram WHERE id_rekam=? ORDER BY no_gigi"
+                );
+                po.setInt(1, idR);
+                ResultSet ro = po.executeQuery();
+                Map<String, String> map = new HashMap<String, String>();
+                while (ro.next()) map.put(ro.getString(1), ro.getString(2));
+                odo.setData(map);
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage());

@@ -21,6 +21,10 @@ public class PanelOdontogram extends JPanel {
     public Map<String, String> data = new HashMap<String, String>();
     private Map<String, ToothCanvas> canvasMap = new HashMap<String, ToothCanvas>();
     private JLabel lblCount;
+    private JTextArea info;
+    private JPanel controls;
+    private javax.swing.border.TitledBorder titledBorder;
+    private boolean readOnlyView;
     String[] atasDewasaKanan = { "18", "17", "16", "15", "14", "13", "12", "11" };
     String[] atasDewasaKiri = { "21", "22", "23", "24", "25", "26", "27", "28" };
     String[] atasSusuKanan = { "55", "54", "53", "52", "51" };
@@ -35,28 +39,27 @@ public class PanelOdontogram extends JPanel {
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(680, 350));
         setMinimumSize(new Dimension(600, 310));
-        setBorder(
-            BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(new Color(13, 122, 95), 1),
-                "Odontogram FDI - klik gigi, kanan hapus"
-            )
+        titledBorder = BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(new Color(13, 122, 95), 1),
+            "Odontogram FDI - klik gigi, kanan hapus"
         );
-        JTextArea inf = new JTextArea(
+        setBorder(titledBorder);
+        info = new JTextArea(
             "Dewasa 32 gigi  |  Susu 20 gigi\nKlik gigi untuk memilih kondisi; klik kanan untuk mengatur Normal. Hanya kondisi tidak normal yang disimpan."
         );
-        inf.setEditable(false);
-        inf.setFocusable(false);
-        inf.setLineWrap(true);
-        inf.setWrapStyleWord(true);
-        inf.setOpaque(false);
-        inf.setForeground(new Color(107, 114, 128));
-        inf.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        inf.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+        info.setEditable(false);
+        info.setFocusable(false);
+        info.setLineWrap(true);
+        info.setWrapStyleWord(true);
+        info.setOpaque(false);
+        info.setForeground(new Color(107, 114, 128));
+        info.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        info.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
         JPanel infoWrap = new JPanel(new BorderLayout());
         infoWrap.setOpaque(false);
         infoWrap.setPreferredSize(new Dimension(0, 42));
         infoWrap.setMinimumSize(new Dimension(0, 42));
-        infoWrap.add(inf, BorderLayout.CENTER);
+        infoWrap.add(info, BorderLayout.CENTER);
         add(infoWrap, BorderLayout.NORTH);
         JPanel rows = new JPanel();
         rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
@@ -72,14 +75,14 @@ public class PanelOdontogram extends JPanel {
         add(rows, BorderLayout.CENTER);
         JPanel south = new JPanel(new BorderLayout());
         south.setBackground(Color.WHITE);
-        JPanel ctrl = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        ctrl.setBackground(Color.WHITE);
-        ctrl.add(new JLabel("Kondisi:"));
+        controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        controls.setBackground(Color.WHITE);
+        controls.add(new JLabel("Kondisi:"));
         cKondisi.setPreferredSize(new Dimension(180, 28));
-        ctrl.add(cKondisi);
+        controls.add(cKondisi);
         JButton bR = new JButton("Reset");
         bR.setPreferredSize(new Dimension(80, 28));
-        ctrl.add(bR);
+        controls.add(bR);
         bR.addActionListener(
             new java.awt.event.ActionListener() {
                 public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -90,8 +93,8 @@ public class PanelOdontogram extends JPanel {
         lblCount = new JLabel("0 gigi tidak normal");
         lblCount.setForeground(new Color(13, 122, 95));
         lblCount.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        ctrl.add(lblCount);
-        south.add(ctrl, BorderLayout.NORTH);
+        controls.add(lblCount);
+        south.add(controls, BorderLayout.NORTH);
         JPanel leg = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         leg.setBackground(new Color(249, 250, 251));
         leg.add(legItem(new Color(17, 24, 39), "Karies"));
@@ -102,6 +105,25 @@ public class PanelOdontogram extends JPanel {
         leg.add(legItem(Color.WHITE, "Normal"));
         south.add(leg, BorderLayout.SOUTH);
         add(south, BorderLayout.SOUTH);
+    }
+
+    public void setReadOnlyView(boolean readOnly) {
+        readOnlyView = readOnly;
+        titledBorder.setTitle(
+            readOnly ? "Odontogram FDI - riwayat (read-only)" : "Odontogram FDI - klik gigi, kanan hapus"
+        );
+        info.setText(
+            readOnly
+                ? "Dewasa 32 gigi  |  Susu 20 gigi\nIni odontogram dari riwayat yang dipilih. Untuk menyalin ke pemeriksaan SOAP, gunakan tombol Salin Odonto ke Kanan."
+                : "Dewasa 32 gigi  |  Susu 20 gigi\nKlik gigi untuk memilih kondisi; klik kanan untuk mengatur Normal. Hanya kondisi tidak normal yang disimpan."
+        );
+        controls.setVisible(!readOnly);
+        cKondisi.setEnabled(!readOnly);
+        for (ToothCanvas canvas : canvasMap.values()) canvas.setCursor(
+            new Cursor(readOnly ? Cursor.DEFAULT_CURSOR : Cursor.HAND_CURSOR)
+        );
+        revalidate();
+        repaint();
     }
 
     private JPanel makeDewasaAtasRow() {
@@ -206,6 +228,7 @@ public class PanelOdontogram extends JPanel {
     }
 
     private void onToothClick(String no) {
+        if (readOnlyView) return;
         String k = (String) cKondisi.getSelectedItem();
         data.put(no, k);
         ToothCanvas c = canvasMap.get(no);
@@ -214,6 +237,7 @@ public class PanelOdontogram extends JPanel {
     }
 
     private void onToothClear(String no) {
+        if (readOnlyView) return;
         data.remove(no);
         ToothCanvas c = canvasMap.get(no);
         if (c != null) c.setKondisi(null);
