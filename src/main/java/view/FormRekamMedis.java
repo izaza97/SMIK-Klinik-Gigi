@@ -117,7 +117,7 @@ public class FormRekamMedis extends JFrame {
         btnHist.setOpaque(false);
         JButton bSalinOdo = new JButton("Salin Odonto ke Kanan");
         Tema.primary(bSalinOdo);
-        JButton bSalinS = new JButton("Salin S");
+        JButton bSalinS = new JButton("Salin");
         Tema.secondary(bSalinS);
         btnHist.add(bSalinOdo);
         btnHist.add(bSalinS);
@@ -159,9 +159,9 @@ public class FormRekamMedis extends JFrame {
         fg.add(soapItem("P - Plan:", tP));
         soap.add(fg, BorderLayout.CENTER);
         JSplitPane splitKanan = new JSplitPane(JSplitPane.VERTICAL_SPLIT, soap, odo);
-        splitKanan.setDividerLocation(340);
+        splitKanan.setDividerLocation(300);
         splitKanan.setOneTouchExpandable(true);
-        splitKanan.setResizeWeight(0.45);
+        splitKanan.setResizeWeight(0.4);
         panelKanan.add(splitKanan, BorderLayout.CENTER);
         splitMain = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, panelKiri, panelKanan);
         splitMain.setDividerLocation(450);
