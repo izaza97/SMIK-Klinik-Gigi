@@ -116,6 +116,7 @@ public class FormRekamMedis extends JFrame {
         JPanel btnHist = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         btnHist.setOpaque(false);
         JButton bSalinOdo = new JButton("Salin Odonto ke Kanan");
+        bSalinOdo.setToolTipText("Salin odontogram riwayat terpilih ke pemeriksaan baru.");
         Tema.primary(bSalinOdo);
         JButton bSalinS = new JButton("Salin");
         Tema.secondary(bSalinS);
@@ -544,12 +545,14 @@ public class FormRekamMedis extends JFrame {
             ResultSet r = p.executeQuery();
             Map<String, String> map = new HashMap<String, String>();
             while (r.next()) map.put(r.getString(1), r.getString(2));
-            k.close();
+            odo.setData(map);
             if (map.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Riwayat ini normal.");
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Riwayat ini normal. Odontogram pemeriksaan baru diatur ke normal."
+                );
                 return;
             }
-            odo.setData(map);
             JOptionPane.showMessageDialog(this, "Odontogram disalin (" + map.size() + " gigi).");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
