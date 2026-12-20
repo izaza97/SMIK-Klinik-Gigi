@@ -324,7 +324,13 @@ public class FormPembayaran extends JFrame {
         }
         int id = map.get(key);
         hitung();
-        String kwt = AutoNumber.noKuitansi();
+        String kwt;
+        try {
+            kwt = AutoNumber.noKuitansi();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Nomor kuitansi gagal dibuat: " + ex.getMessage());
+            return;
+        }
         try (Connection k = Koneksi.getConnection()) {
             if (k == null) return;
             k.setAutoCommit(false);
