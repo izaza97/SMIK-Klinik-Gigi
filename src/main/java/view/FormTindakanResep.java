@@ -55,6 +55,35 @@ public class FormTindakanResep extends JFrame {
         "Produk: Rp 0"
     ), lDiskonRp = new JLabel("Diskon 0%: -Rp 0"), lGrand = new JLabel("Grand: Rp 0");
     JLabel lblInfoRM = new JLabel("-");
+    JComboBox<PaketPSA> cPaketPSA = new JComboBox<>();
+    DefaultListModel<PaketPSA> mPaketKunjungan = new DefaultListModel<>();
+    JList<PaketPSA> lsPaketKunjungan = new JList<>(mPaketKunjungan);
+    JLabel lblPaketPSA = new JLabel("Paket yang dipakai pada kunjungan ini: tidak ada");
+
+    static class PaketPSA {
+        final int id;
+        final String kode, nama, gigi;
+        final int jumlahPakai, totalKunjungan;
+        boolean tersimpan;
+
+        PaketPSA(int id, String kode, String nama, String gigi, int jumlahPakai, int totalKunjungan) {
+            this(id, kode, nama, gigi, jumlahPakai, totalKunjungan, false);
+        }
+
+        PaketPSA(int id, String kode, String nama, String gigi, int jumlahPakai, int totalKunjungan, boolean tersimpan) {
+            this.id = id;
+            this.kode = kode;
+            this.nama = nama;
+            this.gigi = gigi;
+            this.jumlahPakai = jumlahPakai;
+            this.totalKunjungan = totalKunjungan;
+            this.tersimpan = tersimpan;
+        }
+
+        public String toString() {
+            return kode + " - " + nama + " | Gigi " + gigi + " | " + jumlahPakai + "/" + totalKunjungan + " kunjungan";
+        }
+    }
 
     public FormTindakanResep() {
         setTitle("Tindakan & Produk");
@@ -96,8 +125,36 @@ public class FormTindakanResep extends JFrame {
         lblInfoRM.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblInfoRM.setForeground(Tema.PRIMER_GELAP);
         infoPanel.add(lblInfoRM, BorderLayout.CENTER);
-        topWrap.add(infoPanel, BorderLayout.SOUTH);
+        JPanel panelPaket = new JPanel(new BorderLayout(6, 4));
+        panelPaket.setBackground(Color.WHITE);
+        JPanel barPaket = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        barPaket.setOpaque(false);
+        barPaket.add(new JLabel("Paket PSA aktif pasien:"));
+        cPaketPSA.setPreferredSize(new Dimension(390, 28));
+        barPaket.add(cPaketPSA);
+        JButton bPakaiPaket = new JButton("Pakai di kunjungan ini");
+        Tema.primary(bPakaiPaket);
+        JButton bHapusPaket = new JButton("Batalkan pilihan");
+        Tema.secondary(bHapusPaket);
+        barPaket.add(bPakaiPaket);
+        barPaket.add(bHapusPaket);
+        panelPaket.add(barPaket, BorderLayout.NORTH);
+        lsPaketKunjungan.setVisibleRowCount(2);
+        lsPaketKunjungan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane spPaket = new JScrollPane(lsPaketKunjungan);
+        spPaket.setPreferredSize(new Dimension(0, 48));
+        panelPaket.add(spPaket, BorderLayout.CENTER);
+        lblPaketPSA.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        lblPaketPSA.setForeground(Tema.ABU);
+        panelPaket.add(lblPaketPSA, BorderLayout.SOUTH);
+        JPanel topInfoPaket = new JPanel(new BorderLayout(0, 4));
+        topInfoPaket.setOpaque(false);
+        topInfoPaket.add(infoPanel, BorderLayout.NORTH);
+        topInfoPaket.add(panelPaket, BorderLayout.CENTER);
+        topWrap.add(topInfoPaket, BorderLayout.SOUTH);
         main.add(topWrap, BorderLayout.NORTH);
+        bPakaiPaket.addActionListener(e -> pakaiPaketTerpilih());
+        bHapusPaket.addActionListener(e -> hapusPaketTerpilih());
         JPanel pTind = new JPanel(new BorderLayout(8, 8));
         pTind.setBackground(Color.WHITE);
         pTind.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -491,6 +548,27 @@ public class FormTindakanResep extends JFrame {
             JOptionPane.showMessageDialog(this, "Isi gigi cth 36!");
             return;
         }
+        String kodeDipilih = mL_Tind.get(s);
+        if (isPaketPSA(kodeDipilih)) {
+            String gigiDipilih = tGigi.getText().trim();
+            for (int i = 0; i < mT.getRowCount(); i++) {
+                String existingDisplay = mT.getValueAt(i, 0).toString();
+                String existingCode = mL_Tind.get(existingDisplay);
+                if (existingCode == null) existingCode = existingDisplay.split(" - ")[0];
+                if (isPaketPSA(existingCode) && gigiDipilih.equals(mT.getValueAt(i, 1).toString())) {
+                    JOptionPane.showMessageDialog(this, "Paket PSA untuk gigi " + gigiDipilih + " sudah ada di daftar tindakan.");
+                    return;
+                }
+            }
+        }
+        try (Connection k = Koneksi.getConnection()) {
+            if (k != null && isPaketPSA(kodeDipilih) && adaPaketAktif(k, getId(), tGigi.getText().trim())) {
+                JOptionPane.showMessageDialog(this, "Gigi ini masih memiliki paket PSA aktif. Pilih paket tersebut di bagian Paket PSA aktif pasien agar tidak ditagih ulang.");
+                return;
+            }
+        } catch (Exception ex) {
+            // Save will show a clear database patch error if package tracking is not installed yet.
+        }
         mT.addRow(
             new Object[] { s, tGigi.getText().trim(), tKetTind.getText().trim(), hTind.get(s) }
         );
@@ -625,6 +703,9 @@ public class FormTindakanResep extends JFrame {
         if (id == -1) {
             mT.setRowCount(0);
             mP.setRowCount(0);
+            mPaketKunjungan.clear();
+            cPaketPSA.removeAllItems();
+            refreshLabelPaket();
             setDiskonPersen(0);
             tDiskonKet.setText("");
             lblInfoRM.setText("-");
@@ -750,8 +831,192 @@ public class FormTindakanResep extends JFrame {
             } catch (Exception ex) {
                 lblInfoRM.setText("-");
             }
+            loadPaketTerpakai(k, id);
+            loadPaketAktif(k, id);
             hitung();
         } catch (Exception e) {}
+    }
+
+    boolean isPaketPSA(String kode) {
+        return "PSA01".equals(kode) || "PSA02".equals(kode) || "PSA03".equals(kode) || "PSA04".equals(kode);
+    }
+
+    int hitungTotalModel() {
+        int totalJasa = 0;
+        for (int i = 0; i < mT.getRowCount(); i++) totalJasa += Integer.parseInt(mT.getValueAt(i, 3).toString());
+        int totalProduk = 0;
+        for (int i = 0; i < mP.getRowCount(); i++) totalProduk += Integer.parseInt(mP.getValueAt(i, 3).toString());
+        int sub = totalJasa + totalProduk;
+        return sub - sub * getDiskonPersen() / 100;
+    }
+
+    void refreshLabelPaket() {
+        if (mPaketKunjungan.isEmpty()) {
+            lblPaketPSA.setText("Paket yang dipakai pada kunjungan ini: tidak ada");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Dipakai pada kunjungan ini: ");
+        for (int i = 0; i < mPaketKunjungan.size(); i++) {
+            if (i > 0) sb.append("; ");
+            PaketPSA x = mPaketKunjungan.get(i);
+            sb.append(x.kode).append(" gigi ").append(x.gigi).append(" (kunjungan ")
+                .append(x.jumlahPakai).append("/").append(x.totalKunjungan).append(")");
+        }
+        lblPaketPSA.setText(sb.toString());
+    }
+
+    void pakaiPaketTerpilih() {
+        PaketPSA p = (PaketPSA) cPaketPSA.getSelectedItem();
+        if (p == null) {
+            JOptionPane.showMessageDialog(this, "Pasien ini tidak memiliki paket PSA aktif dengan sisa kunjungan.");
+            return;
+        }
+        for (int i = 0; i < mPaketKunjungan.size(); i++) {
+            if (mPaketKunjungan.get(i).id == p.id) {
+                JOptionPane.showMessageDialog(this, "Paket ini sudah dipilih untuk kunjungan ini.");
+                return;
+            }
+        }
+        if (p.jumlahPakai >= p.totalKunjungan) {
+            JOptionPane.showMessageDialog(this, "Jatah kunjungan paket ini sudah habis.");
+            return;
+        }
+        mPaketKunjungan.addElement(new PaketPSA(p.id, p.kode, p.nama, p.gigi, p.jumlahPakai + 1, p.totalKunjungan));
+        refreshLabelPaket();
+        loadPaketAktifUntukKunjungan();
+    }
+
+    void hapusPaketTerpilih() {
+        int index = lsPaketKunjungan.getSelectedIndex();
+        if (index < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih pemakaian paket yang akan dibatalkan.");
+            return;
+        }
+        if (mPaketKunjungan.get(index).tersimpan) {
+            JOptionPane.showMessageDialog(this, "Pemakaian paket yang sudah disimpan tidak dapat dibatalkan dari form ini agar riwayat kunjungan tetap utuh.");
+            return;
+        }
+        mPaketKunjungan.remove(index);
+        refreshLabelPaket();
+        loadPaketAktifUntukKunjungan();
+    }
+
+    void loadPaketAktifUntukKunjungan() {
+        int id = getId();
+        if (id < 0) return;
+        try (Connection k = Koneksi.getConnection()) {
+            if (k != null) loadPaketAktif(k, id);
+        } catch (Exception ex) {}
+    }
+
+    void loadPaketTerpakai(Connection k, int idKunjungan) {
+        mPaketKunjungan.clear();
+        try (PreparedStatement p = k.prepareStatement(
+            "SELECT pp.id_paket,pp.kode_layanan,l.nama_layanan,pp.no_gigi,pp.total_kunjungan,pk.urutan_kunjungan FROM paket_kunjungan pk JOIN paket_perawatan pp ON pp.id_paket=pk.id_paket JOIN layanan l ON l.kode_layanan=pp.kode_layanan WHERE pk.id_kunjungan=? ORDER BY pp.id_paket"
+        )) {
+            p.setInt(1, idKunjungan);
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) mPaketKunjungan.addElement(new PaketPSA(
+                    r.getInt(1), r.getString(2), r.getString(3), r.getString(4), r.getInt(6), r.getInt(5), true
+                ));
+            }
+            refreshLabelPaket();
+        } catch (Exception ex) {
+            lblPaketPSA.setText("Fitur paket belum siap. Jalankan database/patch_paket_psa.sql.");
+        }
+    }
+
+    void loadPaketAktif(Connection k, int idKunjungan) {
+        cPaketPSA.removeAllItems();
+        try (PreparedStatement p = k.prepareStatement(
+            "SELECT pp.id_paket,pp.kode_layanan,l.nama_layanan,pp.no_gigi,pp.total_kunjungan,(SELECT COUNT(*) FROM paket_kunjungan px WHERE px.id_paket=pp.id_paket) FROM paket_perawatan pp JOIN layanan l ON l.kode_layanan=pp.kode_layanan JOIN kunjungan kj ON kj.no_rm=pp.no_rm WHERE kj.id_kunjungan=? AND pp.status='Aktif' ORDER BY pp.id_paket"
+        )) {
+            p.setInt(1, idKunjungan);
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) {
+                    int packageId = r.getInt(1), used = r.getInt(6), total = r.getInt(5);
+                    boolean selectedHere = false;
+                    for (int i = 0; i < mPaketKunjungan.size(); i++) if (mPaketKunjungan.get(i).id == packageId) selectedHere = true;
+                    if (!selectedHere && used < total) cPaketPSA.addItem(new PaketPSA(
+                        packageId, r.getString(2), r.getString(3), r.getString(4), used, total
+                    ));
+                }
+            }
+        } catch (Exception ex) {
+            cPaketPSA.removeAllItems();
+            if (lblPaketPSA.getText().indexOf("patch_paket_psa.sql") < 0) lblPaketPSA.setText("Fitur paket belum siap. Jalankan database/patch_paket_psa.sql.");
+        }
+    }
+
+    boolean adaPaketAktif(Connection k, int idKunjungan, String gigi) throws SQLException {
+        try (PreparedStatement p = k.prepareStatement(
+            "SELECT COUNT(*) FROM paket_perawatan pp JOIN kunjungan kj ON kj.no_rm=pp.no_rm WHERE kj.id_kunjungan=? AND pp.no_gigi=? AND pp.status='Aktif'"
+        )) {
+            p.setInt(1, idKunjungan);
+            p.setString(2, gigi);
+            try (ResultSet r = p.executeQuery()) {
+                return r.next() && r.getInt(1) > 0;
+            }
+        }
+    }
+
+    void simpanPaketKunjungan(Connection k, int idKunjungan) throws SQLException {
+        Set<Integer> dipilih = new HashSet<>();
+        for (int i = 0; i < mPaketKunjungan.size(); i++) dipilih.add(mPaketKunjungan.get(i).id);
+        Set<Integer> sudahTersimpan = new HashSet<>();
+        try (PreparedStatement p = k.prepareStatement("SELECT id_paket FROM paket_kunjungan WHERE id_kunjungan=?")) {
+            p.setInt(1, idKunjungan);
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) sudahTersimpan.add(r.getInt(1));
+            }
+        }
+        if (!dipilih.containsAll(sudahTersimpan)) {
+            throw new SQLException("Pemakaian paket yang sudah tersimpan tidak dapat dihapus agar riwayat perawatan tetap utuh.");
+        }
+        String noRm;
+        try (PreparedStatement p = k.prepareStatement("SELECT no_rm FROM kunjungan WHERE id_kunjungan=?")) {
+            p.setInt(1, idKunjungan);
+            try (ResultSet r = p.executeQuery()) {
+                if (!r.next()) throw new SQLException("Data kunjungan tidak ditemukan.");
+                noRm = r.getString(1);
+            }
+        }
+        Set<Integer> perluUpdate = new HashSet<>();
+        for (Integer packageId : dipilih) {
+            if (sudahTersimpan.contains(packageId)) continue;
+            int total;
+            try (PreparedStatement p = k.prepareStatement("SELECT no_rm,total_kunjungan,status FROM paket_perawatan WHERE id_paket=? FOR UPDATE")) {
+                p.setInt(1, packageId);
+                try (ResultSet r = p.executeQuery()) {
+                    if (!r.next()) throw new SQLException("Paket PSA tidak ditemukan.");
+                    if (!noRm.equals(r.getString(1))) throw new SQLException("Paket ini milik pasien lain.");
+                    total = r.getInt(2);
+                    if (!"Aktif".equals(r.getString(3))) throw new SQLException("Paket ini sudah selesai.");
+                }
+            }
+            int used;
+            try (PreparedStatement p = k.prepareStatement("SELECT COUNT(*) FROM paket_kunjungan WHERE id_paket=?")) {
+                p.setInt(1, packageId);
+                try (ResultSet r = p.executeQuery()) { used = r.next() ? r.getInt(1) : 0; }
+            }
+            if (used >= total) throw new SQLException("Jatah kunjungan paket sudah habis.");
+            try (PreparedStatement p = k.prepareStatement("INSERT INTO paket_kunjungan(id_paket,id_kunjungan,urutan_kunjungan) VALUES(?,?,?)")) {
+                p.setInt(1, packageId);
+                p.setInt(2, idKunjungan);
+                p.setInt(3, used + 1);
+                p.executeUpdate();
+            }
+            perluUpdate.add(packageId);
+        }
+        for (Integer packageId : perluUpdate) {
+            try (PreparedStatement p = k.prepareStatement(
+                "UPDATE paket_perawatan SET status=IF((SELECT COUNT(*) FROM paket_kunjungan WHERE id_paket=?)>=total_kunjungan,'Selesai','Aktif') WHERE id_paket=?"
+            )) {
+                p.setInt(1, packageId);
+                p.setInt(2, packageId);
+                p.executeUpdate();
+            }
+        }
     }
 
     void simpanSemua() {
@@ -760,14 +1025,28 @@ public class FormTindakanResep extends JFrame {
             JOptionPane.showMessageDialog(this, "Tidak ada kunjungan!");
             return;
         }
-        if (mT.getRowCount() == 0 && mP.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Tindakan dan Produk kosong! Isi salah satu.");
+        if (mT.getRowCount() == 0 && mP.getRowCount() == 0 && mPaketKunjungan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tindakan, Produk, dan pemakaian paket kosong! Isi salah satu.");
             return;
         }
         int persen = getDiskonPersen();
         String dket = tDiskonKet.getText().trim();
         try (Connection k = Koneksi.getConnection()) {
             if (k == null) return;
+            k.setAutoCommit(false);
+            Set<String> paketGigiDalamTagihan = new HashSet<>();
+            for (int i = 0; i < mT.getRowCount(); i++) {
+                String disp = mT.getValueAt(i, 0).toString();
+                String kode = mL_Tind.get(disp);
+                if (kode == null) kode = disp.split(" - ")[0];
+                String gigi = mT.getValueAt(i, 1).toString();
+                if (isPaketPSA(kode)) {
+                    if (!paketGigiDalamTagihan.add(gigi)) throw new SQLException("Hanya satu paket PSA yang dapat ditagihkan untuk gigi " + gigi + " dalam satu kunjungan.");
+                    if (adaPaketAktif(k, id, gigi)) {
+                        throw new SQLException("Gigi " + gigi + " masih memiliki paket PSA aktif. Gunakan paket tersebut, jangan masukkan biaya paket lagi.");
+                    }
+                }
+            }
             k
                 .prepareStatement(
                     "DELETE t FROM tindakan_kunjungan t JOIN layanan l ON t.kode_layanan=l.kode_layanan WHERE t.id_kunjungan=" +
@@ -839,27 +1118,35 @@ public class FormTindakanResep extends JFrame {
                     p2.executeUpdate();
                 }
             }
+            simpanPaketKunjungan(k, id);
+            int totalTagihan = hitungTotalModel();
+            boolean paketGratis = !mPaketKunjungan.isEmpty() && totalTagihan == 0;
+            String statusKunjungan = paketGratis ? "Selesai" : "Menunggu bayar";
             try {
                 PreparedStatement up = k.prepareStatement(
-                    "UPDATE kunjungan SET diskon_persen=?, diskon_ket=?, status='Menunggu bayar' WHERE id_kunjungan=?"
+                    "UPDATE kunjungan SET diskon_persen=?, diskon_ket=?, status=? WHERE id_kunjungan=?"
                 );
                 up.setInt(1, persen);
                 up.setString(2, dket);
-                up.setInt(3, id);
+                up.setString(3, statusKunjungan);
+                up.setInt(4, id);
                 up.executeUpdate();
             } catch (Exception ex) {
-                k
-                    .createStatement()
-                    .executeUpdate(
-                        "UPDATE kunjungan SET status='Menunggu bayar' WHERE id_kunjungan=" + id
-                    );
+                PreparedStatement up = k.prepareStatement("UPDATE kunjungan SET status=? WHERE id_kunjungan=?");
+                up.setString(1, statusKunjungan);
+                up.setInt(2, id);
+                up.executeUpdate();
             }
-            JOptionPane.showMessageDialog(
-                this,
-                "Tersimpan! " + lGrand.getText() + " (Diskon " + persen + "%)"
-            );
+            k.commit();
+            for (int i = 0; i < mPaketKunjungan.size(); i++) mPaketKunjungan.get(i).tersimpan = true;
+            if (paketGratis) {
+                JOptionPane.showMessageDialog(this, "Pemakaian paket tersimpan. Tidak ada biaya tambahan, kunjungan ditandai selesai tanpa pembayaran ulang.");
+                loadKunj();
+            } else {
+                JOptionPane.showMessageDialog(this, "Tersimpan! " + lGrand.getText() + " (Diskon " + persen + "%)");
+            }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan tindakan/paket: " + e.getMessage() + "\nPastikan database sudah menjalankan database/patch_paket_psa.sql.");
         }
     }
 

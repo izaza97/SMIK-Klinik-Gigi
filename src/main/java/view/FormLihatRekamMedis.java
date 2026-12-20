@@ -357,6 +357,21 @@ public class FormLihatRekamMedis extends JFrame {
                     .append("Resep : ")
                     .append(isiResep.isEmpty() ? "- (tidak ada)" : ("\n" + isiResep))
                     .append("\n\n");
+                try (PreparedStatement pp = k.prepareStatement(
+                    "SELECT pp.kode_layanan,l.nama_layanan,pp.no_gigi,pp.total_kunjungan,pk.urutan_kunjungan FROM paket_kunjungan pk JOIN paket_perawatan pp ON pp.id_paket=pk.id_paket JOIN layanan l ON l.kode_layanan=pp.kode_layanan WHERE pk.id_kunjungan=(SELECT id_kunjungan FROM rekam_medis WHERE id_rekam=?) ORDER BY pp.id_paket"
+                )) {
+                    pp.setInt(1, idR);
+                    try (ResultSet rp = pp.executeQuery()) {
+                        boolean adaPaket = false;
+                        while (rp.next()) {
+                            if (!adaPaket) sb.append("\nPaket PSA:\n");
+                            adaPaket = true;
+                            sb.append("- ").append(rp.getString(1)).append(" - ").append(rp.getString(2))
+                                .append(" | Gigi ").append(rp.getString(3)).append(" | Kunjungan ")
+                                .append(rp.getInt(5)).append("/").append(rp.getInt(4)).append(" (sudah dibayar)\n");
+                        }
+                    }
+                } catch (Exception exPaket) {}
                 txtDetail.setText(sb.toString());
                 txtDetail.setCaretPosition(0);
                 PreparedStatement po = k.prepareStatement(

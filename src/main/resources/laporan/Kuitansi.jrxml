@@ -40,7 +40,7 @@
     <parameter name="diskon_nominal" class="java.lang.Long">
         <defaultValueExpression><![CDATA[new Long(0)]]></defaultValueExpression>
     </parameter>
-    <queryString><![CDATA[SELECT * FROM (SELECT 1 AS urut, 'PERAWATAN' AS tipe, l.nama_layanan AS jenis, CAST(t.tarif AS SIGNED) AS biaya, CAST(IFNULL(t.jumlah,1) AS SIGNED) AS jml, CAST(t.tarif * IFNULL(t.jumlah,1) AS SIGNED) AS total, TRIM(CONCAT('Gigi ', IFNULL(t.no_gigi,''), ' ', IFNULL(dg.nama_diagnosis,''), ' ', IFNULL(t.keterangan,''))) AS ket FROM tindakan_kunjungan t JOIN layanan l ON t.kode_layanan=l.kode_layanan JOIN kunjungan k ON t.id_kunjungan=k.id_kunjungan LEFT JOIN rekam_medis rm ON rm.id_kunjungan=k.id_kunjungan LEFT JOIN diagnosis dg ON rm.kode_diagnosis=dg.kode_diagnosis WHERE t.id_kunjungan = (SELECT id_kunjungan FROM pembayaran WHERE no_kuitansi = $P{no_kuitansi}) AND (l.kategori IS NULL OR l.kategori NOT IN ('Produk','Obat')) UNION ALL SELECT 2 AS urut, 'PRODUK' AS tipe, l.nama_layanan AS jenis, CAST(t.tarif AS SIGNED) AS biaya, CAST(IFNULL(t.jumlah,1) AS SIGNED) AS jml, CAST(t.tarif * IFNULL(t.jumlah,1) AS SIGNED) AS total, IFNULL(l.keterangan,'') AS ket FROM tindakan_kunjungan t JOIN layanan l ON t.kode_layanan=l.kode_layanan WHERE t.id_kunjungan = (SELECT id_kunjungan FROM pembayaran WHERE no_kuitansi = $P{no_kuitansi}) AND l.kategori IN ('Produk','Obat')) AS gab ORDER BY urut, jenis]]></queryString>
+    <queryString><![CDATA[SELECT * FROM (SELECT 1 AS urut, 'PERAWATAN' AS tipe, l.nama_layanan AS jenis, CAST(t.tarif AS SIGNED) AS biaya, CAST(IFNULL(t.jumlah,1) AS SIGNED) AS jml, CAST(t.tarif * IFNULL(t.jumlah,1) AS SIGNED) AS total, TRIM(CONCAT('Gigi ', IFNULL(t.no_gigi,''), ' ', IFNULL(dg.nama_diagnosis,''), ' ', IFNULL(t.keterangan,''))) AS ket FROM tindakan_kunjungan t JOIN layanan l ON t.kode_layanan=l.kode_layanan JOIN kunjungan k ON t.id_kunjungan=k.id_kunjungan LEFT JOIN rekam_medis rm ON rm.id_kunjungan=k.id_kunjungan LEFT JOIN diagnosis dg ON rm.kode_diagnosis=dg.kode_diagnosis WHERE t.id_kunjungan = (SELECT id_kunjungan FROM pembayaran WHERE no_kuitansi = $P{no_kuitansi}) AND (l.kategori IS NULL OR l.kategori NOT IN ('Produk','Obat')) UNION ALL SELECT 2 AS urut, 'PRODUK' AS tipe, l.nama_layanan AS jenis, CAST(t.tarif AS SIGNED) AS biaya, CAST(IFNULL(t.jumlah,1) AS SIGNED) AS jml, CAST(t.tarif * IFNULL(t.jumlah,1) AS SIGNED) AS total, IFNULL(l.keterangan,'') AS ket FROM tindakan_kunjungan t JOIN layanan l ON t.kode_layanan=l.kode_layanan WHERE t.id_kunjungan = (SELECT id_kunjungan FROM pembayaran WHERE no_kuitansi = $P{no_kuitansi}) AND l.kategori IN ('Produk','Obat') UNION ALL SELECT 3 AS urut, 'PAKET' AS tipe, CONCAT('Pemakaian paket ', l.nama_layanan) AS jenis, CAST(0 AS SIGNED) AS biaya, CAST(1 AS SIGNED) AS jml, CAST(0 AS SIGNED) AS total, CONCAT('Gigi ', pp.no_gigi, ' | Kunjungan ', pk.urutan_kunjungan, '/', pp.total_kunjungan, ' (sudah dibayar)') AS ket FROM paket_kunjungan pk JOIN paket_perawatan pp ON pp.id_paket=pk.id_paket JOIN layanan l ON l.kode_layanan=pp.kode_layanan WHERE pk.id_kunjungan = (SELECT id_kunjungan FROM pembayaran WHERE no_kuitansi = $P{no_kuitansi}) AND pk.id_kunjungan <> pp.id_kunjungan_mulai) AS gab ORDER BY urut, jenis]]></queryString>
     <field name="urut" class="java.lang.Integer"/>
     <field name="tipe" class="java.lang.String"/>
     <field name="jenis" class="java.lang.String"/>
@@ -84,7 +84,7 @@
                     <textElement textAlignment="Center" verticalAlignment="Middle">
                         <font size="10" isBold="true"/>
                     </textElement>
-                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "PERAWATAN / TINDAKAN" : "PRODUK"]]></textFieldExpression>
+                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "PERAWATAN / TINDAKAN" : ($F{tipe}.equals("PAKET") ? "PAKET SUDAH DIBAYAR" : "PRODUK")]]></textFieldExpression>
                 </textField>
                 <staticText>
                     <reportElement
@@ -120,7 +120,7 @@
                     <textElement textAlignment="Center" verticalAlignment="Middle">
                         <font size="8" isBold="true"/>
                     </textElement>
-                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "Jenis Perawatan" : "Jenis Produk"]]></textFieldExpression>
+                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "Jenis Perawatan" : ($F{tipe}.equals("PAKET") ? "Paket digunakan" : "Jenis Produk")]]></textFieldExpression>
                 </textField>
                 <staticText>
                     <reportElement
@@ -192,7 +192,7 @@
                     <textElement textAlignment="Center" verticalAlignment="Middle">
                         <font size="8" isBold="true"/>
                     </textElement>
-                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "Keterangan / Diagnosa" : "Keterangan"]]></textFieldExpression>
+                    <textFieldExpression><![CDATA[$F{tipe}.equals("PERAWATAN") ? "Keterangan / Diagnosa" : ($F{tipe}.equals("PAKET") ? "Status paket" : "Keterangan")]]></textFieldExpression>
                 </textField>
             </band>
         </groupHeader>

@@ -198,6 +198,19 @@ public class FormPembayaran extends JFrame {
                 if ("Produk".equals(kat) || "Obat".equals(kat)) produk += sub;
                 else jasa += sub;
             }
+            try (PreparedStatement pp = k.prepareStatement(
+                "SELECT l.nama_layanan,pp.no_gigi,pp.total_kunjungan,pk.urutan_kunjungan FROM paket_kunjungan pk JOIN paket_perawatan pp ON pp.id_paket=pk.id_paket JOIN layanan l ON l.kode_layanan=pp.kode_layanan WHERE pk.id_kunjungan=? ORDER BY pp.id_paket"
+            )) {
+                pp.setInt(1, id);
+                try (ResultSet rp = pp.executeQuery()) {
+                    while (rp.next()) m.addRow(new Object[] {
+                        rp.getString(1) + " [TERMASUK PAKET]",
+                        "Gigi " + rp.getString(2),
+                        "Kunjungan " + rp.getInt(4) + "/" + rp.getInt(3),
+                        0
+                    });
+                }
+            }
             subtotal = jasa + produk;
             diskonPersen = 0;
             diskonKet = "";
@@ -304,49 +317,58 @@ public class FormPembayaran extends JFrame {
     }
 
     void bayar() {
-        try {
-            String key = (String) cKunj.getSelectedItem();
-            if (!map.containsKey(key)) {
-                JOptionPane.showMessageDialog(this, "Tidak ada tagihan!");
-                return;
-            }
-            int id = map.get(key);
-            hitung();
-            String kwt = AutoNumber.noKuitansi();
-            Connection k = Koneksi.getConnection();
+        String key = (String) cKunj.getSelectedItem();
+        if (key == null || !map.containsKey(key)) {
+            JOptionPane.showMessageDialog(this, "Tidak ada tagihan!");
+            return;
+        }
+        int id = map.get(key);
+        hitung();
+        String kwt = AutoNumber.noKuitansi();
+        try (Connection k = Koneksi.getConnection()) {
             if (k == null) return;
+            k.setAutoCommit(false);
             try {
-                PreparedStatement p = k.prepareStatement(
-                    "INSERT INTO pembayaran(no_kuitansi,id_kunjungan,total_jasa,total_obat,subtotal,diskon_persen,diskon_nominal,total,metode,tgl_bayar,id_user) VALUES(?,?,?,?,?,?,?,?,NOW(),?)"
-                );
-                p.setString(1, kwt);
-                p.setInt(2, id);
-                p.setInt(3, jasa);
-                p.setInt(4, produk);
-                p.setInt(5, subtotal);
-                p.setInt(6, diskonPersen);
-                p.setInt(7, diskonRp);
-                p.setInt(8, grand);
-                p.setString(9, cMet.getSelectedItem().toString());
-                p.setInt(10, Session.id_user);
-                p.executeUpdate();
+                try (PreparedStatement p = k.prepareStatement(
+                    "INSERT INTO pembayaran(no_kuitansi,id_kunjungan,total_jasa,total_obat,subtotal,diskon_persen,diskon_nominal,total,metode,tgl_bayar,id_user) VALUES(?,?,?,?,?,?,?,?,?,NOW(),?)"
+                )) {
+                    p.setString(1, kwt);
+                    p.setInt(2, id);
+                    p.setInt(3, jasa);
+                    p.setInt(4, produk);
+                    p.setInt(5, subtotal);
+                    p.setInt(6, diskonPersen);
+                    p.setInt(7, diskonRp);
+                    p.setInt(8, grand);
+                    p.setString(9, cMet.getSelectedItem().toString());
+                    p.setInt(10, Session.id_user);
+                    p.executeUpdate();
+                } catch (Exception ex) {
+                    try (PreparedStatement p2 = k.prepareStatement(
+                        "INSERT INTO pembayaran(no_kuitansi,id_kunjungan,total_jasa,total_obat,total,metode,tgl_bayar,id_user) VALUES(?,?,?,?,?,?,NOW(),?)"
+                    )) {
+                        p2.setString(1, kwt);
+                        p2.setInt(2, id);
+                        p2.setInt(3, jasa);
+                        p2.setInt(4, produk);
+                        p2.setInt(5, grand);
+                        p2.setString(6, cMet.getSelectedItem().toString());
+                        p2.setInt(7, Session.id_user);
+                        p2.executeUpdate();
+                    }
+                }
+                buatPaketPSADariPembayaran(k, id, kwt);
+                try (PreparedStatement status = k.prepareStatement(
+                    "UPDATE kunjungan SET status='Selesai' WHERE id_kunjungan=?"
+                )) {
+                    status.setInt(1, id);
+                    status.executeUpdate();
+                }
+                k.commit();
             } catch (Exception ex) {
-                PreparedStatement p2 = k.prepareStatement(
-                    "INSERT INTO pembayaran(no_kuitansi,id_kunjungan,total_jasa,total_obat,total,metode,tgl_bayar,id_user) VALUES(?,?,?,?,?,?,NOW(),?)"
-                );
-                p2.setString(1, kwt);
-                p2.setInt(2, id);
-                p2.setInt(3, jasa);
-                p2.setInt(4, produk);
-                p2.setInt(5, grand);
-                p2.setString(6, cMet.getSelectedItem().toString());
-                p2.setInt(7, Session.id_user);
-                p2.executeUpdate();
+                try { k.rollback(); } catch (Exception ignored) {}
+                throw ex;
             }
-            k
-                .createStatement()
-                .executeUpdate("UPDATE kunjungan SET status='Selesai' WHERE id_kunjungan=" + id);
-            k.close();
             JOptionPane.showMessageDialog(
                 this,
                 "Lunas " + kwt + " | Rp " + fmt(grand) + " (Diskon " + diskonPersen + "%)"
@@ -357,7 +379,58 @@ public class FormPembayaran extends JFrame {
             lTotal.setText("Rp 0");
             loadRiwayat("");
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, e.getMessage());
+            JOptionPane.showMessageDialog(this, "Pembayaran gagal: " + e.getMessage() + "\nPastikan database sudah menjalankan database/patch_paket_psa.sql.");
+        }
+    }
+
+    void buatPaketPSADariPembayaran(Connection k, int idKunjungan, String noKuitansi) throws SQLException {
+        String sql = "SELECT kj.no_rm,t.kode_layanan,IFNULL(t.no_gigi,'-'),t.tarif FROM tindakan_kunjungan t JOIN kunjungan kj ON kj.id_kunjungan=t.id_kunjungan WHERE t.id_kunjungan=? AND t.kode_layanan IN ('PSA01','PSA02','PSA03','PSA04')";
+        try (PreparedStatement p = k.prepareStatement(sql)) {
+            p.setInt(1, idKunjungan);
+            try (ResultSet r = p.executeQuery()) {
+                Set<String> dibuat = new HashSet<>();
+                while (r.next()) {
+                    String noRm = r.getString(1), kode = r.getString(2), gigi = r.getString(3);
+                    int tarif = r.getInt(4);
+                    String key = kode + "|" + gigi;
+                    if (!dibuat.add(key)) continue;
+                    try (PreparedStatement existing = k.prepareStatement(
+                        "SELECT COUNT(*) FROM paket_perawatan WHERE no_rm=? AND no_gigi=? AND status='Aktif'"
+                    )) {
+                        existing.setString(1, noRm);
+                        existing.setString(2, gigi);
+                        try (ResultSet er = existing.executeQuery()) {
+                            if (er.next() && er.getInt(1) > 0) {
+                                throw new SQLException("Gigi " + gigi + " masih memiliki paket PSA aktif. Jangan menagih paket baru; catat pemakaian paket lama.");
+                            }
+                        }
+                    }
+                    int paketId;
+                    try (PreparedStatement insert = k.prepareStatement(
+                        "INSERT INTO paket_perawatan(no_rm,kode_layanan,no_gigi,total_kunjungan,id_kunjungan_mulai,no_kuitansi,tarif_paket,status) VALUES(?,?,?,3,?,?,?,'Aktif')",
+                        Statement.RETURN_GENERATED_KEYS
+                    )) {
+                        insert.setString(1, noRm);
+                        insert.setString(2, kode);
+                        insert.setString(3, gigi);
+                        insert.setInt(4, idKunjungan);
+                        insert.setString(5, noKuitansi);
+                        insert.setInt(6, tarif);
+                        insert.executeUpdate();
+                        try (ResultSet keys = insert.getGeneratedKeys()) {
+                            if (!keys.next()) throw new SQLException("ID paket PSA tidak terbentuk.");
+                            paketId = keys.getInt(1);
+                        }
+                    }
+                    try (PreparedStatement use = k.prepareStatement(
+                        "INSERT INTO paket_kunjungan(id_paket,id_kunjungan,urutan_kunjungan) VALUES(?,?,1)"
+                    )) {
+                        use.setInt(1, paketId);
+                        use.setInt(2, idKunjungan);
+                        use.executeUpdate();
+                    }
+                }
+            }
         }
     }
 

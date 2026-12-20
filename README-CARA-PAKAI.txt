@@ -2,6 +2,7 @@ SIM Klinik Gigi - NetBeans 29 + JDK 25.0.2 + XAMPP + Jaspersoft Studio
 ====================================================================
 1. XAMPP: Start Apache+MySQL, buka http://localhost/phpmyadmin
    Import database/db_klinik_gigi.sql
+   Jika database lama sudah ada, import database/patch_paket_psa.sql untuk fitur paket PSA.
 
 2. NetBeans 29:
    - Tools > Java Platforms > Add Platform > C:\Program Files\Java\jdk-25.0.2
@@ -20,4 +21,6 @@ SIM Klinik Gigi - NetBeans 29 + JDK 25.0.2 + XAMPP + Jaspersoft Studio
    - Copy .jasper ke folder yang sama. Program bisa compile .jrxml otomatis jika .jasper belum ada.
 
 5. Semua form adalah JFrame Swing.
+   Paket PSA01-PSA04 dibayar sekali untuk 3 kunjungan (kunjungan pertama dihitung); kunjungan berikutnya dicatat sebagai pemakaian tanpa biaya paket.
+   Jika tidak ada biaya tambahan, kunjungan paket langsung selesai tanpa pembayaran ulang. Layanan/produk tambahan tetap masuk tagihan.
 Status: Menunggu->Dipanggil->Diperiksa->Menunggu bayar->Selesai + Terjadwal
