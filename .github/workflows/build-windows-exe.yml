@@ -101,11 +101,10 @@ jobs:
         run: |
           foreach ($file in @("maven-build.log", "jpackage-stderr.txt", "jpackage-stdout.txt")) {
             if (Test-Path $file) {
-              Write-Host "--- $file (last 80 lines) ---"
-              Get-Content $file -Tail 80 | ForEach-Object {
-                $line = $_ -replace "::", " "
-                Write-Output "::error title=Windows build diagnostics::$line"
-              }
+              $content = Get-Content $file -Raw
+              if ($content.Length -gt 8000) { $content = $content.Substring($content.Length - 8000) }
+              $content = $content -replace "::", " " -replace "`r?`n", " | "
+              Write-Output "::error title=Windows build diagnostics ($file)::$content"
             }
           }
 
