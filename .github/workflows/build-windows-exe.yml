@@ -99,12 +99,21 @@ jobs:
         if: failure()
         shell: powershell
         run: |
-          foreach ($file in @("maven-build.log", "jpackage-stderr.txt", "jpackage-stdout.txt")) {
+          if (Test-Path "maven-build.log") {
+            $errors = Select-String -Path "maven-build.log" -Pattern '\[ERROR\]|COMPILATION ERROR|BUILD FAILURE|Failed to execute goal|Could not resolve' -Context 2,4
+            if ($errors) {
+              $content = ($errors | ForEach-Object { $_.ToString() }) -join " | "
+            } else {
+              $content = (Get-Content "maven-build.log" -Tail 25) -join " | "
+            }
+            $content = $content -replace "::", " " -replace "`r?`n", " | "
+            Write-Output "::error title=Maven build diagnostics::$content"
+          }
+          foreach ($file in @("jpackage-stderr.txt", "jpackage-stdout.txt")) {
             if (Test-Path $file) {
-              $content = Get-Content $file -Raw
-              if ($content.Length -gt 8000) { $content = $content.Substring($content.Length - 8000) }
+              $content = (Get-Content $file -Tail 25) -join " | "
               $content = $content -replace "::", " " -replace "`r?`n", " | "
-              Write-Output "::error title=Windows build diagnostics ($file)::$content"
+              Write-Output "::error title=JPackage diagnostics ($file)::$content"
             }
           }
 
