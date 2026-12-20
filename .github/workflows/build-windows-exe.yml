@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - arena/29bd6944-smik-klinik-gigi
+      - arena/97db71b4-smik-klinik-gigi
   pull_request:
     branches:
       - main
@@ -53,8 +54,10 @@ jobs:
       - name: Build Windows installer
         shell: powershell
         run: |
-          mvn -B -DskipTests clean package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/app-input/lib
-          if ($LASTEXITCODE -ne 0) { throw "Maven build failed." }
+          mvn -B -DskipTests clean package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/app-input/lib *> maven-build.log
+          $mavenExit = $LASTEXITCODE
+          Get-Content maven-build.log | ForEach-Object { Write-Host $_ }
+          if ($mavenExit -ne 0) { throw "Maven build failed with exit code $mavenExit." }
 
           Write-Output "::warning title=Build diagnostic::Maven finished successfully."
           $inputDir = Join-Path $env:GITHUB_WORKSPACE "target\app-input"
@@ -92,6 +95,28 @@ jobs:
           if (-not $installer) { Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Force | Select-Object FullName, Length; throw "jpackage produced no EXE file." }
           Copy-Item $installer.FullName (Join-Path $env:GITHUB_WORKSPACE "SIMKlinikGigi-Windows.exe") -Force
 
+      - name: Report Windows build diagnostics
+        if: failure()
+        shell: powershell
+        run: |
+          if (Test-Path "maven-build.log") {
+            $errors = Select-String -Path "maven-build.log" -Pattern '\[ERROR\]|COMPILATION ERROR|BUILD FAILURE|Failed to execute goal|Could not resolve' -Context 2,4
+            if ($errors) {
+              $content = ($errors | ForEach-Object { $_.ToString() }) -join " | "
+            } else {
+              $content = (Get-Content "maven-build.log" -Tail 25) -join " | "
+            }
+            $content = $content -replace "::", " " -replace "`r?`n", " | "
+            Write-Output "::error title=Maven build diagnostics::$content"
+          }
+          foreach ($file in @("jpackage-stderr.txt", "jpackage-stdout.txt")) {
+            if (Test-Path $file) {
+              $content = (Get-Content $file -Tail 25) -join " | "
+              $content = $content -replace "::", " " -replace "`r?`n", " | "
+              Write-Output "::error title=JPackage diagnostics ($file)::$content"
+            }
+          }
+
       - name: Capture installer output paths
         if: always()
         shell: powershell
@@ -117,7 +142,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SIMKlinikGigi-Installer-Diagnostics
-          path: installer-debug.txt
+          path: |
+            installer-debug.txt
+            maven-build.log
+            jpackage-stdout.txt
+            jpackage-stderr.txt
           if-no-files-found: error
           retention-days: 7
 
