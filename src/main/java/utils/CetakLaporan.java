@@ -15,6 +15,9 @@ import java.util.Map;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class CetakLaporan {
 
@@ -36,6 +39,16 @@ public class CetakLaporan {
                 JasperReportsContext ctx = DefaultJasperReportsContext.getInstance();
                 ctx.setProperty("net.sf.jasperreports.compiler.source", "17");
                 ctx.setProperty("net.sf.jasperreports.compiler.target", "17");
+                Path compilerTempDir = Paths.get(
+                    System.getProperty("java.io.tmpdir"),
+                    "SIMKlinikGigi",
+                    "jasper"
+                ).toAbsolutePath();
+                Files.createDirectories(compilerTempDir);
+                ctx.setProperty(
+                    "net.sf.jasperreports.compiler.temp.dir",
+                    compilerTempDir.toString()
+                );
                 JasperDesign design = JRXmlLoader.load(fx);
                 design.setLanguage("java");
                 JRJavacCompiler compiler = new JRJavacCompiler(ctx);
