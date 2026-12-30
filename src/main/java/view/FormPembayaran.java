@@ -30,7 +30,7 @@ public class FormPembayaran extends JFrame {
     String diskonKet = "";
     JTextField tCariRiw = new JTextField(18);
     DefaultTableModel mRiw = new DefaultTableModel(
-        new String[] { "No Kuitansi", "Tanggal", "Pasien", "Dokter", "Total", "Metode" },
+        new String[] { "No Kuitansi", "Lokasi / Hari / Tanggal", "Pasien", "Dokter", "Total", "Metode" },
         0
     ) {
         public boolean isCellEditable(int r, int c) {
@@ -120,6 +120,12 @@ public class FormPembayaran extends JFrame {
         JPanel cardR = Tema.kartu();
         cardR.setLayout(new BorderLayout(8, 8));
         Tema.styleTable(tbRiw);
+        tbRiw.getColumnModel().getColumn(0).setPreferredWidth(145);
+        tbRiw.getColumnModel().getColumn(1).setPreferredWidth(260);
+        tbRiw.getColumnModel().getColumn(2).setPreferredWidth(155);
+        tbRiw.getColumnModel().getColumn(3).setPreferredWidth(180);
+        tbRiw.getColumnModel().getColumn(4).setPreferredWidth(100);
+        tbRiw.getColumnModel().getColumn(5).setPreferredWidth(100);
         cardR.add(new JScrollPane(tbRiw), BorderLayout.CENTER);
         pRiw.add(cardR, BorderLayout.CENTER);
         JPanel botR = Tema.kartu();
@@ -454,13 +460,17 @@ public class FormPembayaran extends JFrame {
             while (r.next()) {
                 String tgl = r.getString(2);
                 try {
-                    java.text.SimpleDateFormat s1 = new java.text.SimpleDateFormat(
-                        "yyyy-MM-dd HH:mm:ss"
-                    );
-                    java.text.SimpleDateFormat s2 = new java.text.SimpleDateFormat(
-                        "dd/MM/yyyy HH:mm"
-                    );
-                    tgl = s2.format(s1.parse(r.getString(2)));
+                    java.sql.Timestamp paidAt = r.getTimestamp(2);
+                    if (paidAt != null) {
+                        java.time.format.DateTimeFormatter dateFormatter =
+                            java.time.format.DateTimeFormatter.ofPattern(
+                                "EEEE, dd-MM-yyyy",
+                                java.util.Locale.forLanguageTag("id-ID")
+                            );
+                        tgl = "Jakarta, " + dateFormatter.format(
+                            paidAt.toInstant().atZone(java.time.ZoneId.of("Asia/Jakarta"))
+                        );
+                    }
                 } catch (Exception ex) {}
                 mRiw.addRow(
                     new Object[] {

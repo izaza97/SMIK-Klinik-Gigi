@@ -84,7 +84,7 @@
                 <reportElement
                     x="0"
                     y="0"
-                    width="80"
+                    width="150"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -93,13 +93,13 @@
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font size="9" isBold="true"/>
                 </textElement>
-                <text><![CDATA[Tanggal]]></text>
+                <text><![CDATA[Lokasi / Hari / Tanggal]]></text>
             </staticText>
             <staticText>
                 <reportElement
-                    x="80"
+                    x="150"
                     y="0"
-                    width="70"
+                    width="65"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -112,9 +112,9 @@
             </staticText>
             <staticText>
                 <reportElement
-                    x="150"
+                    x="215"
                     y="0"
-                    width="130"
+                    width="115"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -127,9 +127,9 @@
             </staticText>
             <staticText>
                 <reportElement
-                    x="280"
+                    x="330"
                     y="0"
-                    width="120"
+                    width="110"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -142,9 +142,9 @@
             </staticText>
             <staticText>
                 <reportElement
-                    x="400"
+                    x="440"
                     y="0"
-                    width="60"
+                    width="50"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -157,9 +157,9 @@
             </staticText>
             <staticText>
                 <reportElement
-                    x="460"
+                    x="490"
                     y="0"
-                    width="95"
+                    width="65"
                     height="24"
                     mode="Opaque"
                     backcolor="#0D7A5F"
@@ -174,18 +174,18 @@
     </columnHeader>
     <detail>
         <band height="20">
-            <textField pattern="dd-MM-yyyy">
-                <reportElement x="0" y="0" width="80" height="20"/>
+            <textField>
+                <reportElement x="0" y="0" width="150" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font size="8"/>
                 </textElement>
-                <textFieldExpression><![CDATA[$F{tanggal}]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Jakarta, "+java.time.format.DateTimeFormatter.ofPattern("EEEE, dd-MM-yyyy", java.util.Locale.forLanguageTag("id-ID")).format($F{tanggal}.toLocalDate())]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="80" y="0" width="70" height="20"/>
+                <reportElement x="150" y="0" width="65" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
@@ -195,7 +195,7 @@
                 <textFieldExpression><![CDATA[$F{no_rm}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="150" y="0" width="130" height="20"/>
+                <reportElement x="215" y="0" width="115" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
@@ -205,7 +205,7 @@
                 <textFieldExpression><![CDATA[$F{nama}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="280" y="0" width="120" height="20"/>
+                <reportElement x="330" y="0" width="110" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
@@ -215,7 +215,7 @@
                 <textFieldExpression><![CDATA[$F{dokter}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="400" y="0" width="60" height="20"/>
+                <reportElement x="440" y="0" width="50" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
@@ -225,7 +225,7 @@
                 <textFieldExpression><![CDATA[$F{jenis}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="460" y="0" width="95" height="20"/>
+                <reportElement x="490" y="0" width="65" height="20"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#E5E7EB"/>
                 </box>
