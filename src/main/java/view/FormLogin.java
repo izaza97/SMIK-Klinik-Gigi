@@ -8,6 +8,7 @@ import model.Session;
 import utils.Tema;
 import utils.KlinikLogo;
 import utils.Layar;
+import utils.PasswordSecurity;
 
 public class FormLogin extends JFrame {
 
@@ -32,33 +33,10 @@ public class FormLogin extends JFrame {
         JLabel t1 = new JLabel("Praktek drg. Ardiles Marpaung");
         t1.setFont(new Font("Segoe UI", Font.BOLD, 26));
         t1.setForeground(Color.WHITE);
-        JLabel t2 = new JLabel("Senyum Sehat, Pelayanan Cepat");
-        t2.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        t2.setForeground(new Color(214, 230, 245));
-        JLabel f1 = new JLabel("- Pendaftaran dan Antrean Cepat");
-        JLabel f2 = new JLabel("- Rekam Medis SOAP + Odontogram");
-        JLabel f3 = new JLabel("- Tindakan, Produk dan Kuitansi Otomatis");
-        JLabel f4 = new JLabel("- Laporan Jasper Siap Sidang");
-        f1.setForeground(Color.WHITE);
-        f2.setForeground(Color.WHITE);
-        f3.setForeground(Color.WHITE);
-        f4.setForeground(Color.WHITE);
         gl.gridy = 0;
         left.add(logo, gl);
         gl.gridy = 1;
         left.add(t1, gl);
-        gl.gridy = 2;
-        left.add(t2, gl);
-        gl.gridy = 3;
-        left.add(new JLabel(" "), gl);
-        gl.gridy = 4;
-        left.add(f1, gl);
-        gl.gridy = 5;
-        left.add(f2, gl);
-        gl.gridy = 6;
-        left.add(f3, gl);
-        gl.gridy = 7;
-        left.add(f4, gl);
         add(left, BorderLayout.WEST);
         JPanel right = new JPanel(new GridBagLayout());
         right.setBackground(Color.WHITE);
@@ -70,20 +48,16 @@ public class FormLogin extends JFrame {
         JLabel w = new JLabel("Selamat Datang", SwingConstants.CENTER);
         w.setFont(new Font("Segoe UI", Font.BOLD, 22));
         w.setForeground(Tema.TEKS);
-        JLabel s = new JLabel("Silakan login sesuai peran Anda", SwingConstants.CENTER);
-        s.setForeground(new Color(107, 114, 128));
         g.gridy = 0;
         right.add(w, g);
-        g.gridy = 1;
-        right.add(s, g);
         g.gridwidth = 1;
-        g.gridy = 2;
+        g.gridy = 1;
         g.gridx = 0;
         right.add(new JLabel("Username"), g);
         g.gridx = 1;
         right.add(txtUser, g);
         g.gridx = 0;
-        g.gridy = 3;
+        g.gridy = 2;
         right.add(new JLabel("Password"), g);
         g.gridx = 1;
         right.add(txtPass, g);
@@ -91,50 +65,101 @@ public class FormLogin extends JFrame {
         Tema.primary(b);
         b.setPreferredSize(new Dimension(200, 42));
         g.gridx = 0;
-        g.gridy = 4;
+        g.gridy = 3;
         g.gridwidth = 2;
         right.add(b, g);
-        JLabel info = new JLabel(
-            "resepsionis/dokter/kasir:123 | admin:admin123",
-            SwingConstants.CENTER
-        );
-        info.setForeground(new Color(107, 114, 128));
-        info.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        g.gridy = 5;
-        right.add(info, g);
+        JButton forgot = new JButton("Lupa password?");
+        forgot.setBorderPainted(false);
+        forgot.setContentAreaFilled(false);
+        forgot.setForeground(Tema.PRIMER_GELAP);
+        forgot.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        g.gridy = 4;
+        right.add(forgot, g);
         add(right, BorderLayout.CENTER);
         b.addActionListener(e -> login());
         txtPass.addActionListener(e -> login());
+        forgot.addActionListener(e -> FormLupaPassword.tampilkan(this));
         getRootPane().setDefaultButton(b);
     }
 
     void login() {
-        try (
-            Connection c = Koneksi.getConnection();
-            PreparedStatement ps = c.prepareStatement(
-                "SELECT * FROM pengguna WHERE username=? AND password=?"
-            )
-        ) {
+        char[] enteredPassword = txtPass.getPassword();
+        try (Connection c = Koneksi.getConnection()) {
             if (c == null) return;
-            ps.setString(1, txtUser.getText().trim());
-            ps.setString(2, new String(txtPass.getPassword()));
-            ResultSet r = ps.executeQuery();
-            if (r.next()) {
-                Session.id_user = r.getInt("id_user");
-                Session.nama = r.getString("nama_lengkap");
-                Session.username = r.getString("username");
-                Session.peran = r.getString("peran");
-                Session.id_dokter = r.getString("id_dokter");
-                new FormUtama().setVisible(true);
-                dispose();
-            } else JOptionPane.showMessageDialog(
-                this,
-                "Username/password salah!",
-                "Gagal",
-                JOptionPane.ERROR_MESSAGE
-            );
+            PasswordSecurity.ensureSchemaAndMigrate(c);
+            try (PreparedStatement ps = c.prepareStatement("SELECT * FROM pengguna WHERE username=?")) {
+                ps.setString(1, txtUser.getText().trim());
+                try (ResultSet r = ps.executeQuery()) {
+                    if (!r.next() || !PasswordSecurity.verifyPassword(enteredPassword, r.getString("password"))) {
+                        JOptionPane.showMessageDialog(this, "Username/password salah!", "Gagal", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    int id = r.getInt("id_user");
+                    String nama = r.getString("nama_lengkap");
+                    String username = r.getString("username");
+                    String peran = r.getString("peran");
+                    String idDokter = r.getString("id_dokter");
+                    if (!pastikanPertanyaanKeamanan(c, id)) return;
+                    Session.id_user = id;
+                    Session.nama = nama;
+                    Session.username = username;
+                    Session.peran = peran;
+                    Session.id_dokter = idDokter;
+                }
+            }
+            new FormUtama().setVisible(true);
+            dispose();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Login gagal: " + e.getMessage(), "Gagal", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            java.util.Arrays.fill(enteredPassword, '\0');
+        }
+    }
+
+    boolean pastikanPertanyaanKeamanan(Connection connection, int idUser) throws Exception {
+        try (PreparedStatement p = connection.prepareStatement(
+            "SELECT security_question,security_answer_hash FROM pengguna WHERE id_user=?"
+        )) {
+            p.setInt(1, idUser);
+            try (ResultSet r = p.executeQuery()) {
+                if (r.next()) {
+                    String question = r.getString(1), answerHash = r.getString(2);
+                    if (question != null && !question.trim().isEmpty() && answerHash != null && !answerHash.trim().isEmpty()) return true;
+                }
+            }
+        }
+        JTextField question = new JTextField(28);
+        JPasswordField answer = new JPasswordField(28);
+        JPanel form = new JPanel(new java.awt.GridLayout(0, 1, 5, 5));
+        form.add(new JLabel("Buat pertanyaan keamanan untuk pemulihan akun:"));
+        form.add(question);
+        form.add(new JLabel("Jawaban keamanan:"));
+        form.add(answer);
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            form,
+            "Daftarkan Pertanyaan Keamanan",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.QUESTION_MESSAGE
+        );
+        if (choice != JOptionPane.OK_OPTION) return false;
+        char[] answerChars = answer.getPassword();
+        try {
+            if (question.getText().trim().isEmpty() || new String(answerChars).trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Pertanyaan dan jawaban keamanan wajib diisi.");
+                return false;
+            }
+            try (PreparedStatement p = connection.prepareStatement(
+                "UPDATE pengguna SET security_question=?,security_answer_hash=? WHERE id_user=? AND (security_question IS NULL OR security_question='' OR security_answer_hash IS NULL OR security_answer_hash='')"
+            )) {
+                p.setString(1, question.getText().trim());
+                p.setString(2, PasswordSecurity.hashAnswer(new String(answerChars)));
+                p.setInt(3, idUser);
+                if (p.executeUpdate() != 1) throw new java.sql.SQLException("Profil keamanan tidak dapat disimpan. Silakan coba login lagi.");
+            }
+            return true;
+        } finally {
+            java.util.Arrays.fill(answerChars, '\0');
         }
     }
 }

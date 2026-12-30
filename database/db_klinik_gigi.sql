@@ -358,7 +358,9 @@ CREATE TABLE `pengguna` (
   `id_user` int(11) NOT NULL,
   `nama_lengkap` varchar(100) DEFAULT NULL,
   `username` varchar(30) DEFAULT NULL,
-  `password` varchar(50) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
+  `security_question` varchar(255) DEFAULT NULL,
+  `security_answer_hash` varchar(255) DEFAULT NULL,
   `peran` enum('Resepsionis','Dokter','Kasir','Pemilik') DEFAULT NULL,
   `id_dokter` varchar(10) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -367,11 +369,11 @@ CREATE TABLE `pengguna` (
 -- Dumping data for table `pengguna`
 --
 
-INSERT INTO `pengguna` (`id_user`, `nama_lengkap`, `username`, `password`, `peran`, `id_dokter`) VALUES
-(1, 'Admin Pemilik', 'admin', 'admin123', 'Pemilik', NULL),
-(2, 'Resepsionis 1', 'resepsionis', '123', 'Resepsionis', NULL),
-(3, 'drg. Sinta', 'dokter', '123', 'Dokter', 'D001'),
-(4, 'Kasir 1', 'kasir', '123', 'Kasir', NULL);
+INSERT INTO `pengguna` (`id_user`, `nama_lengkap`, `username`, `password`, `security_question`, `security_answer_hash`, `peran`, `id_dokter`) VALUES
+(1, 'Admin Pemilik', 'admin', 'pbkdf2-sha256$310000$KryvRQ1vbFDFS7RlkBlMFQ==$4j10R0OfHebFowoooxU4yXeiivwt3P7Sf476ZNszMtQ=', NULL, NULL, 'Pemilik', NULL),
+(2, 'Resepsionis 1', 'resepsionis', 'pbkdf2-sha256$310000$N3ixSJdAmho9gaqzaG3n8A==$TYHpUxItnEAvWj4XJzpxN9ScmWyr9Raoovuw6lKjPDA=', NULL, NULL, 'Resepsionis', NULL),
+(3, 'drg. Sinta', 'dokter', 'pbkdf2-sha256$310000$6uV3h/kZABH+oYwp4h1b8A==$LflAncQ0EJr93n1mYvcwK7ue2aJiE5iYPzWRLtq/qrs=', NULL, NULL, 'Dokter', 'D001'),
+(4, 'Kasir 1', 'kasir', 'pbkdf2-sha256$310000$xpRDnxR3Z1TLEQ0jqp1Opg==$AprYo9mrpIxqdlu0jzrEew9HcT60HbC7OgkUZwWIpbM=', NULL, NULL, 'Kasir', NULL);
 
 -- --------------------------------------------------------
 
