@@ -134,8 +134,13 @@
     </detail>
     <pageFooter>
         <band height="80">
+            <textField>
+                <reportElement x="280" y="0" width="275" height="16"/>
+                <textElement textAlignment="Center"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Jakarta, "+new java.text.SimpleDateFormat("EEEE, dd MMMM yyyy", java.util.Locale.forLanguageTag("id-ID")).format(new java.util.Date())]]></textFieldExpression>
+            </textField>
             <staticText>
-                <reportElement x="355" y="0" width="200" height="16"/>
+                <reportElement x="355" y="18" width="200" height="16"/>
                 <textElement textAlignment="Center">
                     <font size="10"/>
                 </textElement>

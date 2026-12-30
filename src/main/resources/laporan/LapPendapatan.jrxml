@@ -250,13 +250,12 @@
                 </textElement>
                 <textFieldExpression><![CDATA[$V{sumTotal}]]></textFieldExpression>
             </textField>
-            <staticText>
+            <textField>
                 <reportElement x="355" y="45" width="200" height="15"/>
                 <textElement textAlignment="Center">
                     <font size="9"/>
                 </textElement>
-                <text><![CDATA[Jakarta, ....................]]></text>
-            </staticText>
+                <textFieldExpression><![CDATA["Jakarta, "+new java.text.SimpleDateFormat("EEEE, dd MMMM yyyy", java.util.Locale.forLanguageTag("id-ID")).format(new java.util.Date())]]></textFieldExpression></textField>
             <staticText>
                 <reportElement x="355" y="60" width="200" height="15"/>
                 <textElement textAlignment="Center">
