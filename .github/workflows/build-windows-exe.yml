@@ -71,8 +71,8 @@ jobs:
           $stdoutFile = Join-Path $env:GITHUB_WORKSPACE "jpackage-stdout.txt"
           $stderrFile = Join-Path $env:GITHUB_WORKSPACE "jpackage-stderr.txt"
           $arguments = @(
-            "--verbose", "--type", "exe", "--name", "SIMKlinikGigi", "--app-version", "1.0",
-            "--vendor", '"Klinik Gigi"', "--input", $inputDir,
+            "--verbose", "--type", "exe", "--name", '"Praktek drg. Ardiles Marpaung"', "--app-version", "1.0",
+            "--vendor", '"Praktek drg. Ardiles Marpaung"', "--input", $inputDir,
             "--main-jar", "SIMKlinikGigi-1.0-SNAPSHOT.jar", "--main-class", "com.klinikgigi.Main",
             "--dest", $installerDir,
             "--java-options", "--add-opens=java.base/java.lang=ALL-UNNAMED",
@@ -93,7 +93,7 @@ jobs:
 
           $installer = Get-ChildItem -Path $installerDir -Filter "*.exe" -Recurse -File | Select-Object -First 1
           if (-not $installer) { Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Force | Select-Object FullName, Length; throw "jpackage produced no EXE file." }
-          Copy-Item $installer.FullName (Join-Path $env:GITHUB_WORKSPACE "SIMKlinikGigi-Windows.exe") -Force
+          Copy-Item $installer.FullName (Join-Path $env:GITHUB_WORKSPACE "Praktek-drg-Ardiles-Marpaung-Windows.exe") -Force
 
       - name: Report Windows build diagnostics
         if: failure()
@@ -129,7 +129,7 @@ jobs:
             else { $lines += "dist is empty" }
           } else { $lines += "dist folder is missing" }
           $lines += "--- matching files in workspace ---"
-          $matches = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -File -Include "*Klinik*.exe","*Klinik*.msi" -ErrorAction SilentlyContinue
+          $matches = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -File -Include "*Ardiles*.exe","*Ardiles*.msi" -ErrorAction SilentlyContinue
           if ($matches) { $lines += @($matches | ForEach-Object { "$($_.FullName) [$($_.Length)]" }) }
           else { $lines += "No matching installer files found" }
           $lines | Set-Content -Path "$env:GITHUB_WORKSPACE\installer-debug.txt"
@@ -141,7 +141,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SIMKlinikGigi-Installer-Diagnostics
+          name: Praktek-drg-Ardiles-Marpaung-Installer-Diagnostics
           path: |
             installer-debug.txt
             maven-build.log
@@ -153,7 +153,7 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SIMKlinikGigi-Windows-Installer
-          path: SIMKlinikGigi-Windows.exe
+          name: Praktek-drg-Ardiles-Marpaung-Windows-Installer
+          path: Praktek-drg-Ardiles-Marpaung-Windows.exe
           if-no-files-found: error
           retention-days: 30

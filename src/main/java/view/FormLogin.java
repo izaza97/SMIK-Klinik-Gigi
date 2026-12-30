@@ -15,7 +15,7 @@ public class FormLogin extends JFrame {
     JPasswordField txtPass = new JPasswordField(18);
 
     public FormLogin() {
-        setTitle("SIM Klinik Gigi - Login");
+        setTitle("Praktek drg. Ardiles Marpaung - Login");
         setSize(900, 540);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -29,7 +29,7 @@ public class FormLogin extends JFrame {
         gl.gridx = 0;
         gl.anchor = GridBagConstraints.WEST;
         JLabel logo = new JLabel(KlinikLogo.iconCircle(110));
-        JLabel t1 = new JLabel("SIM Klinik Gigi");
+        JLabel t1 = new JLabel("Praktek drg. Ardiles Marpaung");
         t1.setFont(new Font("Segoe UI", Font.BOLD, 26));
         t1.setForeground(Color.WHITE);
         JLabel t2 = new JLabel("Senyum Sehat, Pelayanan Cepat");
