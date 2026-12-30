@@ -272,7 +272,8 @@ public class FormPembayaran extends JFrame {
                 String tgl = "-";
                 try {
                     java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(
-                        "dd/MM/yyyy HH:mm"
+                        "EEEE, dd MMMM yyyy",
+                        java.util.Locale.forLanguageTag("id-ID")
                     );
                     tgl = sdf.format(ts);
                 } catch (Exception ex) {
