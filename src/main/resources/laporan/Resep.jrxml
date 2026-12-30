@@ -26,7 +26,7 @@
     <field name="id_kunjungan" class="java.lang.Integer"/>
     <field name="dokter" class="java.lang.String"/>
     <title>
-        <band height="90">
+        <band height="100">
             <rectangle>
                 <reportElement x="0" y="0" width="555" height="8" mode="Opaque" backcolor="#0D7A5F"/>
                 <graphicElement>
@@ -60,6 +60,13 @@
                 </textElement>
                 <text><![CDATA[RESEP OBAT]]></text>
             </staticText>
+            <textField>
+                <reportElement x="170" y="81" width="385" height="14" forecolor="#374151"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Jakarta, "+java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Jakarta")).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy ' | Dicetak pukul ' HH:mm 'WIB'", java.util.Locale.forLanguageTag("id-ID")))]]></textFieldExpression>
+            </textField>
         </band>
     </title>
     <detail>

@@ -25,7 +25,7 @@
         <variableExpression><![CDATA[$F{jml}]]></variableExpression>
     </variable>
     <title>
-        <band height="112">
+        <band height="120">
             <rectangle>
                 <reportElement x="0" y="0" width="555" height="8" mode="Opaque" backcolor="#0D7A5F"/>
                 <graphicElement>
@@ -65,6 +65,13 @@
                     <font size="9"/>
                 </textElement>
                 <textFieldExpression><![CDATA["Periode: "+$P{dari}+" s/d "+$P{sampai}+" | Tanpa identitas pasien"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="170" y="101" width="385" height="14" forecolor="#374151"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Jakarta, "+java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Jakarta")).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy ' | Dicetak pukul ' HH:mm 'WIB'", java.util.Locale.forLanguageTag("id-ID")))]]></textFieldExpression>
             </textField>
         </band>
     </title>
@@ -164,7 +171,7 @@
                 <textElement>
                     <font size="8"/>
                 </textElement>
-                <textFieldExpression><![CDATA["Dicetak: "+new java.util.Date()+" | Praktek drg. Ardiles Marpaung"]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Praktek drg. Ardiles Marpaung"]]></textFieldExpression>
             </textField>
             <textField>
                 <reportElement x="355" y="4" width="200" height="16" forecolor="#6B7280"/>
