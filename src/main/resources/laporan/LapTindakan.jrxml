@@ -37,7 +37,7 @@
                 <textElement textAlignment="Center">
                     <font size="18" isBold="true"/>
                 </textElement>
-                <text><![CDATA[KLINIK GIGI SEHAT]]></text>
+                <text><![CDATA[Praktek drg. Ardiles Marpaung]]></text>
             </staticText>
             <staticText>
                 <reportElement x="0" y="36" width="555" height="14" forecolor="#6B7280"/>
