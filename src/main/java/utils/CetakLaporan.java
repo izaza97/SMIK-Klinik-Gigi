@@ -41,7 +41,7 @@ public class CetakLaporan {
                 ctx.setProperty("net.sf.jasperreports.compiler.target", "17");
                 Path compilerTempDir = Paths.get(
                     System.getProperty("java.io.tmpdir"),
-                    "SIMKlinikGigi",
+                    "Praktek-drg-Ardiles-Marpaung",
                     "jasper"
                 ).toAbsolutePath();
                 Files.createDirectories(compilerTempDir);
@@ -56,7 +56,7 @@ public class CetakLaporan {
             }
             JasperPrint jp = JasperFillManager.fillReport(jr, param, Koneksi.getConnection());
             JasperViewer vwr = new JasperViewer(jp, false);
-            vwr.setTitle("Laporan - SIM Klinik Gigi");
+            vwr.setTitle("Laporan - Praktek drg. Ardiles Marpaung");
             vwr.setExtendedState(JFrame.MAXIMIZED_BOTH);
             vwr.setVisible(true);
         } catch (Exception e) {

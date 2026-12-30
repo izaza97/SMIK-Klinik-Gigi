@@ -60,7 +60,7 @@
                 <textElement textAlignment="Center">
                     <font size="13" isBold="true"/>
                 </textElement>
-                <text><![CDATA[LAPORAN KUNJUNGAN PASIEN]]></text>
+                <text><![CDATA[Praktek drg. Ardiles Marpaung]]></text>
             </staticText>
             <textField>
                 <reportElement x="0" y="82" width="555" height="16" forecolor="#374151"/>
@@ -242,7 +242,7 @@
                 <textElement>
                     <font size="8"/>
                 </textElement>
-                <textFieldExpression><![CDATA["Dicetak: "+new java.util.Date()+" | SIM Klinik Gigi"]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Dicetak: "+new java.util.Date()+" | Praktek drg. Ardiles Marpaung"]]></textFieldExpression>
             </textField>
             <textField>
                 <reportElement x="355" y="4" width="200" height="16" forecolor="#6B7280"/>

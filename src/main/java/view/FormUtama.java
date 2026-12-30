@@ -33,7 +33,7 @@ public class FormUtama extends JFrame {
     JButton bPasien, bDaftar, bAntre, bRM, bRiwayat, bTind, bBayar, bJanji, bLap, bMaster;
 
     public FormUtama() {
-        setTitle("SIM Klinik Gigi - Menu Utama");
+        setTitle("Praktek drg. Ardiles Marpaung - Menu Utama");
         setSize(1150, 720);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -48,7 +48,7 @@ public class FormUtama extends JFrame {
         tl.add(ikon, BorderLayout.WEST);
         JPanel txt = new JPanel(new GridLayout(2, 1));
         txt.setOpaque(false);
-        JLabel t = new JLabel("SIM Klinik Gigi");
+        JLabel t = new JLabel("Praktek drg. Ardiles Marpaung");
         t.setFont(new Font("Segoe UI", Font.BOLD, 18));
         t.setForeground(Color.WHITE);
         lblUser.setText(Session.nama + " | " + Session.peran);

@@ -1,4 +1,4 @@
-SIM Klinik Gigi - NetBeans 29 + JDK 25.0.2 + XAMPP + Jaspersoft Studio
+Praktek drg. Ardiles Marpaung - NetBeans 29 + JDK 25.0.2 + XAMPP + Jaspersoft Studio
 ====================================================================
 1. XAMPP: Start Apache+MySQL, buka http://localhost/phpmyadmin
    Import database/db_klinik_gigi.sql
