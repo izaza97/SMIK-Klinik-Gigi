@@ -283,11 +283,11 @@
                 <textFieldExpression><![CDATA["No : "+$P{no_kuitansi}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="300" y="58" width="255" height="16"/>
+                <reportElement x="210" y="58" width="345" height="16"/>
                 <textElement textAlignment="Right">
                     <font size="9"/>
                 </textElement>
-                <textFieldExpression><![CDATA["Tanggal : "+$P{tgl_bayar}]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Tanggal : Jakarta, "+$P{tgl_bayar}]]></textFieldExpression>
             </textField>
             <textField>
                 <reportElement x="0" y="76" width="555" height="16"/>
