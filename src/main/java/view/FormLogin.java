@@ -22,21 +22,46 @@ public class FormLogin extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         Layar.fullscreen(this);
-        JPanel left = new JPanel(new GridBagLayout());
-        left.setBackground(Tema.PRIMER);
+        Color splashNavy = new Color(28, 48, 74);
+        Color splashAccent = new Color(83, 176, 190);
+        JPanel left = new JPanel();
+        left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
+        left.setBackground(splashNavy);
+        left.setBorder(BorderFactory.createEmptyBorder(42, 30, 42, 30));
         left.setPreferredSize(new Dimension(400, 540));
-        GridBagConstraints gl = new GridBagConstraints();
-        gl.insets = new Insets(8, 26, 8, 26);
-        gl.gridx = 0;
-        gl.anchor = GridBagConstraints.WEST;
-        JLabel logo = new JLabel(KlinikLogo.iconCircle(110));
-        JLabel t1 = new JLabel("Praktek drg. Ardiles Marpaung");
-        t1.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        t1.setForeground(Color.WHITE);
-        gl.gridy = 0;
-        left.add(logo, gl);
-        gl.gridy = 1;
-        left.add(t1, gl);
+
+        JLabel logo = new JLabel(KlinikLogo.iconCircle(136));
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel clinicName = new JLabel(
+            "<html><div style='text-align:center'>Praktek Dokter Gigi<br>drg. Ardiles Marpaung</div></html>",
+            SwingConstants.CENTER
+        );
+        clinicName.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        clinicName.setForeground(Color.WHITE);
+        clinicName.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel divider = new JPanel();
+        divider.setBackground(splashAccent);
+        divider.setPreferredSize(new Dimension(244, 2));
+        divider.setMinimumSize(new Dimension(244, 2));
+        divider.setMaximumSize(new Dimension(244, 2));
+        divider.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel description = new JLabel(
+            "<html><div style='text-align:center'>Sistem Informasi Pelayanan Pasien<br>dan Rekam Medis Elektronik<br>dengan Odontogram Digital</div></html>",
+            SwingConstants.CENTER
+        );
+        description.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        description.setForeground(new Color(216, 224, 234));
+        description.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        left.add(Box.createVerticalGlue());
+        left.add(logo);
+        left.add(Box.createVerticalStrut(34));
+        left.add(clinicName);
+        left.add(Box.createVerticalStrut(22));
+        left.add(divider);
+        left.add(Box.createVerticalStrut(18));
+        left.add(description);
+        left.add(Box.createVerticalGlue());
         add(left, BorderLayout.WEST);
         JPanel right = new JPanel(new GridBagLayout());
         right.setBackground(Color.WHITE);
