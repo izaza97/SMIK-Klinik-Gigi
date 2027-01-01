@@ -85,6 +85,18 @@ public class FormTindakanResep extends JFrame {
         }
     }
 
+    private JScrollPane buatPanelScrollable(JPanel konten) {
+        JScrollPane scroll = new JScrollPane(
+            konten,
+            JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+        scroll.getViewport().setBackground(Color.WHITE);
+        return scroll;
+    }
+
     public FormTindakanResep() {
         setTitle("Tindakan & Produk");
         setSize(1220, 800);
@@ -258,8 +270,8 @@ public class FormTindakanResep extends JFrame {
         Tema.styleTable(tbP);
         pProd.add(new JScrollPane(tbP), BorderLayout.CENTER);
         tabPane.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        tabPane.add("1. Tindakan Medis", pTind);
-        tabPane.add("2. Produk", pProd);
+        tabPane.add("1. Tindakan Medis", buatPanelScrollable(pTind));
+        tabPane.add("2. Produk", buatPanelScrollable(pProd));
         main.add(tabPane, BorderLayout.CENTER);
         JPanel southWrap = new JPanel(new BorderLayout(8, 8));
         southWrap.setOpaque(false);
