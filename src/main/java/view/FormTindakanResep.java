@@ -54,7 +54,7 @@ public class FormTindakanResep extends JFrame {
     JLabel lTotalJasa = new JLabel("Jasa: Rp 0"), lTotalProduk = new JLabel(
         "Produk: Rp 0"
     ), lDiskonRp = new JLabel("Diskon 0%: -Rp 0"), lGrand = new JLabel("Grand: Rp 0");
-    JLabel lblInfoRM = new JLabel("-");
+    JLabel lblInfoRM = new JLabel("");
     JComboBox<PaketPSA> cPaketPSA = new JComboBox<>();
     DefaultListModel<PaketPSA> mPaketKunjungan = new DefaultListModel<>();
     JList<PaketPSA> lsPaketKunjungan = new JList<>(mPaketKunjungan);
@@ -120,11 +120,8 @@ public class FormTindakanResep extends JFrame {
         hint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
         top.add(hint);
         topWrap.add(top, BorderLayout.CENTER);
-        JPanel infoPanel = Tema.kartu();
-        infoPanel.setLayout(new BorderLayout());
-        lblInfoRM.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lblInfoRM.setFont(new Font("Segoe UI", Font.PLAIN, 10));
         lblInfoRM.setForeground(Tema.PRIMER_GELAP);
-        infoPanel.add(lblInfoRM, BorderLayout.CENTER);
         JPanel panelPaket = new JPanel(new BorderLayout(6, 4));
         panelPaket.setBackground(Color.WHITE);
         JPanel barPaket = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -146,12 +143,12 @@ public class FormTindakanResep extends JFrame {
         panelPaket.add(spPaket, BorderLayout.CENTER);
         lblPaketPSA.setFont(new Font("Segoe UI", Font.ITALIC, 11));
         lblPaketPSA.setForeground(Tema.ABU);
-        panelPaket.add(lblPaketPSA, BorderLayout.SOUTH);
-        JPanel topInfoPaket = new JPanel(new BorderLayout(0, 4));
-        topInfoPaket.setOpaque(false);
-        topInfoPaket.add(infoPanel, BorderLayout.NORTH);
-        topInfoPaket.add(panelPaket, BorderLayout.CENTER);
-        topWrap.add(topInfoPaket, BorderLayout.SOUTH);
+        JPanel paketFooter = new JPanel(new GridLayout(2, 1, 0, 0));
+        paketFooter.setBackground(Color.WHITE);
+        paketFooter.add(lblInfoRM);
+        paketFooter.add(lblPaketPSA);
+        panelPaket.add(paketFooter, BorderLayout.SOUTH);
+        topWrap.add(panelPaket, BorderLayout.SOUTH);
         main.add(topWrap, BorderLayout.NORTH);
         bPakaiPaket.addActionListener(e -> pakaiPaketTerpilih());
         bHapusPaket.addActionListener(e -> hapusPaketTerpilih());
@@ -708,7 +705,7 @@ public class FormTindakanResep extends JFrame {
             refreshLabelPaket();
             setDiskonPersen(0);
             tDiskonKet.setText("");
-            lblInfoRM.setText("-");
+            lblInfoRM.setText("");
             hitung();
             return;
         }
@@ -826,10 +823,10 @@ public class FormTindakanResep extends JFrame {
                     );
                     lblInfoRM.setToolTipText(lblInfoRM.getText());
                 } else {
-                    lblInfoRM.setText("-");
+                    lblInfoRM.setText("");
                 }
             } catch (Exception ex) {
-                lblInfoRM.setText("-");
+                lblInfoRM.setText("");
             }
             loadPaketTerpakai(k, id);
             loadPaketAktif(k, id);
